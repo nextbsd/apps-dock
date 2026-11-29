@@ -61,6 +61,11 @@
 - (void) updateStatusItem: (NSStatusItem *)item forExtra: (id)extra;
 @end
 
+/* Below, in the MenuBar implementation, with -menuNeedsUpdate:. */
+@interface DockExtrasController (MenuBarFill)
+- (void) fillStatusMenu: (NSMenu *)menu;
+@end
+
 /* The bar's text colour, as libs-gui's menu items draw their titles,
  * or with the item highlighted (its menu open). */
 static NSColor *
@@ -298,8 +303,36 @@ monochromeTileImages(id extra, CGFloat height, NSArray *colors)
 		    size.width, size.height);
 }
 
-/* NSMenu delegate: an item's menu is about to show. */
+/*
+ * NSMenu delegate: an item's menu is about to show.
+ *
+ * libs-gui's -[NSMenu update] asks the delegate every time, and filling
+ * the menu updates it again: an item with a submenu (the Sound extra's
+ * Output) sets its target as it joins the menu, and -[NSMenuItem
+ * setTarget:] sends -itemChanged:, which sends -update. Without the
+ * guard the Dock refilled the menu forever, deeper each time, and
+ * stopped answering events (the Mac style Dock dead once a sound
+ * device appeared).
+ */
+static BOOL fillingStatusMenu = NO;
+
 - (void) menuNeedsUpdate: (NSMenu *)menu
+{
+  if (fillingStatusMenu)
+    {
+      return;
+    }
+  fillingStatusMenu = YES;
+  NS_DURING
+    [self fillStatusMenu:menu];
+  NS_HANDLER
+    NSLog(@"Dock failed to fill the menu %@: %@", [menu title],
+	  localException);
+  NS_ENDHANDLER
+  fillingStatusMenu = NO;
+}
+
+- (void) fillStatusMenu: (NSMenu *)menu
 {
   NSEnumerator *e = [_statusItems keyEnumerator];
   NSString *identifier;
