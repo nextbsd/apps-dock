@@ -103,6 +103,7 @@ typedef enum
   CGFloat _hoverIconScale;
   NSTimeInterval _tooltipDelay;
   BOOL _usesCellBackgroundTile;
+  BOOL _usesClassicTile;
   BOOL _allowsGaps;
   BOOL _showsBorder;
   BOOL _showsSeparators;
@@ -182,6 +183,11 @@ typedef enum
 - (void) setUsesCellBackgroundTile: (BOOL)usesTile;
 - (void) setAllowsGaps: (BOOL)allows;
 - (BOOL) usesCellBackgroundTile;
+/* The tile drawn behind each icon: GNUstep's own common_Tile.tiff, the
+ * original NeXTSTEP grey tile (the Original NeXT Dock style), or the
+ * theme's common_Tile (the NeXT style). */
+- (void) setUsesClassicTile: (BOOL)classic;
+- (BOOL) usesClassicTile;
 - (void) setHorizontal: (BOOL)horizontal;
 - (BOOL) isHorizontal;
 /*

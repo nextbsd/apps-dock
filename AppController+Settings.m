@@ -94,7 +94,8 @@
 }
 
 /* The Dock style (NBDockStyle, Workspace Preferences -> Desktop):
- * NeXTSTEP's tiles without separators, or no tiles and the separators,
+ * NeXTSTEP's tiles without separators (the theme's tile, or GNUstep's
+ * grey one in the Original NeXT style, "classic"), or no tiles and the separators,
  * on a see-through panel in the Mac style, or Windows' taskbar (saved
  * as "tiling", the style's name before it was Windows): a bar with no
  * separators, the apps in its middle. */
@@ -105,7 +106,9 @@
 
 - (void) applyDockStyle: (NSString *)style
 {
-  _useCellTileBackground = [style isEqual:@"nextstep"];
+  _useCellTileBackground = [style isEqual:@"nextstep"]
+    || [style isEqual:@"classic"];
+  [_dockView setUsesClassicTile:[style isEqual:@"classic"]];
   [_dockView setUsesCellBackgroundTile:_useCellTileBackground];
   [_dockView setShowsSeparators:[style isEqual:@"mac"]];
   [_dockView setShowsPanel:[style isEqual:@"mac"]];

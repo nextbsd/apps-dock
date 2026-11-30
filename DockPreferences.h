@@ -24,8 +24,10 @@
 #define DockModeSettingsKey @"NBModeSettings"
 #define DockModeDefaultsKey @"NBModeDefaults"
 /* The Dock style, a desktop setting (nextbsd-theme NBDesktopSettings.h):
- * nextstep (a tile behind each icon, no separators), mac (separators on
- * a see-through panel) or tiling (clear, with separators). */
+ * nextstep (the theme's tile behind each icon, no separators), classic
+ * (the same with GNUstep's grey common_Tile.tiff, the Original NeXT
+ * look), mac (separators on a see-through panel) or tiling (Windows'
+ * taskbar). */
 #define DockStyleDefaultsKey @"NBDockStyle"
 #define DockDesktopSettingsChangedNotification \
   @"org.nextbsd.DesktopSettingsChanged"

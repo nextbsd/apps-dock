@@ -22,10 +22,13 @@ app's own domain): set one with `defaults write` and restart the Dock.
 The Dock's look is a desktop setting, `NBDockStyle` (Workspace Preferences →
 Desktop → Dock style, resolved as nextbsd-theme's `NBDesktopSettings.h`
 says: the user's choice in `NSGlobalDomain`, else the theme's default):
-`nextstep`, a tile (common_Tile) behind each icon and no separators, the
-NextBSD theme's default; `mac`, separators between the sections on a
-see-through, rounded panel; or `tiling`, clear, with the separators. The Dock
-follows a change at once (`org.nextbsd.DesktopSettingsChanged`).
+`nextstep` (NeXT), a tile (the theme's common_Tile) behind each icon and no
+separators, the NextBSD theme's default; `classic` (Original NeXT), the same
+with GNUstep's own grey common_Tile.tiff from `/System/Library/Images`, as
+NeXTSTEP's Dock looked (Workspace chooses it with the Light appearance);
+`mac`, separators between the sections on a see-through, rounded panel; or
+`tiling` (Windows), a taskbar. The Dock follows a change at once
+(`org.nextbsd.DesktopSettingsChanged`).
 
 ## NextBSD WindowServer
 
