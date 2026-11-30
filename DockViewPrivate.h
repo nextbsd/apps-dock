@@ -138,6 +138,8 @@ DockViewCalibratedBackgroundColor(NSColor *color)
 - (BOOL) singleClickLaunchesApplications;
 - (void) setUsesCellBackgroundTile: (BOOL)usesTile;
 - (BOOL) usesCellBackgroundTile;
+- (void) setUsesClassicTile: (BOOL)classic;
+- (BOOL) usesClassicTile;
 - (void) setHorizontal: (BOOL)horizontal;
 - (BOOL) isHorizontal;
 - (NSSize) cellSize;

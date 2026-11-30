@@ -311,7 +311,7 @@ modeValue(id modes, NSString *mode, NSString *key)
  * default (NBDockStyle in its Info.plist), else nextstep. */
 + (NSString *) dockStyle
 {
-  NSArray *styles = [NSArray arrayWithObjects:@"nextstep", @"mac", @"tiling", nil];
+  NSArray *styles = [NSArray arrayWithObjects:@"nextstep", @"classic", @"mac", @"tiling", nil];
   id style = [[NSUserDefaults standardUserDefaults]
 	       objectForKey:DockStyleDefaultsKey];
 

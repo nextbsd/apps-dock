@@ -149,6 +149,24 @@
   return [NSImage imageNamed:@"common_Tile"];
 }
 
+/* GNUstep's own common_Tile.tiff (in the Images of the GNUstep Library,
+ * /System/Library/Images), which [NSImage imageNamed:] doesn't return
+ * while a theme has its own: the NeXTSTEP grey tile. The theme's when
+ * it isn't there. */
+- (NSImage *) loadClassicCellBackgroundImage
+{
+  NSString *path = [NSBundle pathForLibraryResource:@"common_Tile"
+					     ofType:@"tiff"
+					inDirectory:@"Images"];
+  NSImage *image = nil;
+
+  if (path)
+    {
+      image = AUTORELEASE([[NSImage alloc] initWithContentsOfFile:path]);
+    }
+  return image ? image : [self loadCellBackgroundImage];
+}
+
 - (void) updateTrackingRect
 {
   if (_trackingRectTag)
@@ -513,6 +531,23 @@
 - (BOOL) usesCellBackgroundTile
 {
   return _usesCellBackgroundTile;
+}
+
+- (void) setUsesClassicTile: (BOOL)classic
+{
+  if (_usesClassicTile != classic)
+    {
+      _usesClassicTile = classic;
+      ASSIGN(_cellBackgroundImage, classic
+	     ? [self loadClassicCellBackgroundImage]
+	     : [self loadCellBackgroundImage]);
+      [self setNeedsDisplay:YES];
+    }
+}
+
+- (BOOL) usesClassicTile
+{
+  return _usesClassicTile;
 }
 
 - (void) setHorizontal: (BOOL)horizontal
