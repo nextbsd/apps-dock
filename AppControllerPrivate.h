@@ -94,6 +94,7 @@
 - (BOOL) savedSingleClickLaunchesApplications;
 - (CGFloat) activeDockPad;
 - (CGFloat) activeDockGap;
+- (CGFloat) chosenDockWindowWidth;
 - (CGFloat) activeDockWindowWidth;
 - (NSUInteger) dockSectionGapCount;
 /* On WindowServer, centred (DockAlignmentCenter) in the Mac menu

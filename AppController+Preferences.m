@@ -161,9 +161,30 @@
   return [DockPreferences gapForCellSizeMode:_dockCellSizeMode] * _dockScale;
 }
 
-- (CGFloat) activeDockWindowWidth
+/* The chosen thickness: the full-size tiles and their padding. */
+- (CGFloat) chosenDockWindowWidth
 {
   return [DockPreferences windowWidthForCellSizeMode:_dockCellSizeMode] * _dockScale;
+}
+
+/*
+ * The Dock's thickness. On WindowServer, where tiles shrink to fit a
+ * full edge (-activeDockCellSize), the Dock gets thinner with them and
+ * stays against its edge, as on macOS, and grows back as tiles go away;
+ * otherwise tiles smaller than the chosen thickness would sit in the
+ * middle of it, away from the edge.
+ */
+- (CGFloat) activeDockWindowWidth
+{
+  CGFloat chosen = [self chosenDockWindowWidth];
+  CGFloat fitted;
+
+  if (![WSDockManager isWindowServerSession])
+    {
+      return chosen;
+    }
+  fitted = ceil([self activeDockCellSize] + 2.0 * [self activeDockPad]);
+  return fitted < chosen ? fitted : chosen;
 }
 
 /* The empty gaps between the Dock's sections on WindowServer: one
@@ -297,7 +318,7 @@
   /* Along the Dock's own frame: below the Mac menu bar, if any. */
   frame = [self windowServerDockFrameForEdge:
 		  [DockPreferences edgeForPlacement:_dockPlacement]
-				   thickness:[self activeDockWindowWidth]];
+				   thickness:[self chosenDockWindowWidth]];
   available = ([DockPreferences placementIsHorizontal:_dockPlacement]
 	       ? NSWidth(frame) : NSHeight(frame))
     - 2.0 * [self activeDockPad];
