@@ -18,6 +18,11 @@ static Display *DockX11Display(NSWindow *window)
   return (Display *)[server serverDevice];
 }
 
+/* Is this overlay a tile (an app icon, the top tile or an extra) rather
+ * than something drawn over the tiles (a running dot, a separator, the
+ * drop marker, the tooltip)? Defined after DockIconContentView. */
+static BOOL DockOverlayIsTile(NSWindow *window);
+
 @implementation DockWindow
 
 - (void) orderWindow: (NSWindowOrderingMode)place relativeTo: (NSInteger)number
@@ -30,15 +35,19 @@ static Display *DockX11Display(NSWindow *window)
        * isVisible only means mapped: an icon can still be behind the dock.
        * Restore stacking after EVERY parent order, including the startup
        * orderFrontRegardless that follows makeKeyAndOrderFront. */
+      /* Tiles first, then what is drawn over them: an icon made again
+       * after its running dot (its app's bundle came back, say) would
+       * otherwise be stacked over the dot and hide it. */
       if (place != NSWindowOut)
         {
           NSInteger sibling = [self windowNumber];
-          for (NSWindow *child in [self childWindows])
-            if ([child isVisible])
-              {
-                [child orderWindow:NSWindowAbove relativeTo:sibling];
-                sibling = [child windowNumber];
-              }
+          for (int pass = 0; pass < 2; pass++)
+            for (NSWindow *child in [self childWindows])
+              if ([child isVisible] && DockOverlayIsTile(child) == (pass == 0))
+                {
+                  [child orderWindow:NSWindowAbove relativeTo:sibling];
+                  sibling = [child windowNumber];
+                }
         }
     }
 }
@@ -83,6 +92,7 @@ static Display *DockX11Display(NSWindow *window)
 - (id) initWithDock: (DockView *)dock item: (DockItem *)item kind: (NSInteger)kind;
 - (void) setExtra: (id)extra;
 - (void) refreshRendering;
+- (NSInteger) overlayKind;
 
 @end
 @implementation DockIconContentView
@@ -116,6 +126,11 @@ static Display *DockX11Display(NSWindow *window)
 - (void) setExtra: (id)extra
 {
   ASSIGN(_extra, extra);
+}
+
+- (NSInteger) overlayKind
+{
+  return _kind;
 }
 
 - (void) setFrame: (NSRect)frame
@@ -353,6 +368,17 @@ static NSWindow *NewIconWindow(DockView *dock, DockItem *item, NSInteger kind)
   return window;
 }
 
+static BOOL DockOverlayIsTile(NSWindow *window)
+{
+  id content = [window contentView];
+  NSInteger kind;
+
+  if (![content isKindOfClass:[DockIconContentView class]])
+    return YES;
+  kind = [(DockIconContentView *)content overlayKind];
+  return kind == 0 || kind == 3 || kind == 6;
+}
+
 @implementation DockView (IconWindows)
 
 - (void) repairIconWindowStacking
@@ -547,7 +573,11 @@ static NSWindow *NewIconWindow(DockView *dock, DockItem *item, NSInteger kind)
       if ([[self window] isVisible])
         {
           if (![window isVisible])
-            [self orderOverlayFront:window];
+            {
+              [self orderOverlayFront:window];
+              /* a running dot made before this icon stays on top */
+              if (item) [self keepIndicatorAboveIconOfItem:item];
+            }
         }
       else if ([window isVisible]) [window orderOut:nil];
       [(DockIconContentView *)[window contentView] refreshRendering];
