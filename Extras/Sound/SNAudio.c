@@ -2,10 +2,6 @@
  * Copyright (C) 2026 Joseph Maloney <pkgdemonteam@gmail.com>
  * SPDX-License-Identifier: BSD-2-Clause
  *
- * Copied unchanged from Sound.app (nextbsd/apps-settings Sound/SNAudio.c,
- * b3d97c0): the sound extra reads and sets the devices the same way.
- * Copy it again when the app's changes.
- *
  * Built without GNUstep's headers: see the GNUmakefile.
  */
 
@@ -59,6 +55,7 @@ extern uint32_t notify_cancel (int token);
 static const char *const SNNotifyNames[] = {
   "org.nextbsd.bluetooth.audio",
   "org.nextbsd.bluetooth.device",
+  "org.nextbsd.audio.route",	/* audiod switched the output or input */
 };
 #define SNNotifyCount (sizeof (SNNotifyNames) / sizeof (SNNotifyNames[0]))
 
@@ -328,6 +325,7 @@ SNParseLine (const char *line, int userspace, SNAudioDevice *d)
     n = sizeof (d->name) - 1;
   memcpy (d->name, open + 1, n);
   d->name[n] = '\0';
+  strlcpy (d->key, d->name, sizeof (d->key));
   group = strchr (close, '(');
   if (group != NULL)
     SNParseDirections (group, &d->play, &d->record);
@@ -353,6 +351,166 @@ SNParseLine (const char *line, int userspace, SNAudioDevice *d)
   return 1;
 }
 
+/* ---- audiod ---- */
+
+/* <key>name</key> <string>value</string> from audiod's small plist. */
+static void
+SNPlistString (const char *xml, const char *name, char *out, size_t size)
+{
+  char tag[64];
+  const char *p, *end;
+  size_t n = 0;
+
+  out[0] = '\0';
+  snprintf (tag, sizeof (tag), "<key>%s</key>", name);
+  if ((p = strstr (xml, tag)) == NULL
+      || (p = strstr (p + strlen (tag), "<string>")) == NULL)
+    return;
+  p += 8;
+  if ((end = strstr (p, "</string>")) == NULL)
+    return;
+  while (p < end && n + 1 < size)
+    {
+      if (strncmp (p, "&amp;", 5) == 0)
+        out[n++] = '&', p += 5;
+      else if (strncmp (p, "&lt;", 4) == 0)
+        out[n++] = '<', p += 4;
+      else if (strncmp (p, "&gt;", 4) == 0)
+        out[n++] = '>', p += 4;
+      else
+        out[n++] = *p++;
+    }
+  out[n] = '\0';
+}
+
+int
+SNAudioMixerRunning (void)
+{
+  return access ("/var/run/audiod.plist", R_OK) == 0;
+}
+
+/* The output and input audiod uses; 0 if it isn't running. */
+static int
+SNReadRoute (char *output, size_t outSize, char *input, size_t inSize)
+{
+  char xml[4096];
+  ssize_t n;
+  int fd = open ("/var/run/audiod.plist", O_RDONLY | O_CLOEXEC);
+
+  output[0] = input[0] = '\0';
+  if (fd < 0)
+    return 0;
+  n = read (fd, xml, sizeof (xml) - 1);
+  close (fd);
+  if (n <= 0)
+    return 0;
+  xml[n] = '\0';
+  SNPlistString (xml, "Output", output, outSize);
+  SNPlistString (xml, "Input", input, inSize);
+  return 1;
+}
+
+/* ---- HDMI and DisplayPort outputs ---- */
+
+/*
+ * A graphics card lists every port (four "NVIDIA (HDMI/DP 8ch)"). The
+ * kernel says which has a display, and its name, only in its messages,
+ * when it has printed them:
+ * "hdaa0: Pin sense: nid=5 sense=0xc0000000 (connected, ELD valid)" and
+ * "hdaa0: ELD nid=5: Monitor_Name_String='XG32UQDMS'", the latest of
+ * each per pin. pcmN's pin is dev.pcm.N.%location ("nid=5") on
+ * dev.pcm.N.%parent ("hdaa0"). The message buffer is read again at most
+ * every few seconds.
+ */
+static char *SNMsgbuf;
+static time_t SNMsgbufTime;
+
+static const char *
+SNKernelMessages (void)
+{
+  size_t length = 0;
+  time_t now = time (NULL);
+  char *buffer;
+
+  if (SNMsgbuf != NULL && now - SNMsgbufTime < 5)
+    return SNMsgbuf;
+  if (sysctlbyname ("kern.msgbuf", NULL, &length, NULL, 0) != 0
+      || length == 0 || (buffer = malloc (length + 1)) == NULL)
+    return SNMsgbuf;
+  if (sysctlbyname ("kern.msgbuf", buffer, &length, NULL, 0) != 0)
+    {
+      free (buffer);
+      return SNMsgbuf;
+    }
+  buffer[length] = '\0';
+  free (SNMsgbuf);
+  SNMsgbuf = buffer;
+  SNMsgbufTime = now;
+  return SNMsgbuf;
+}
+
+/* d's display, and a name that says which port it is: "XG32UQDMS
+   (HDMI/DP 2)" or "HDMI/DP 3 (no display)" when the kernel's messages
+   say, else just "HDMI/DP 3": the kernel prints pin sense and the ELD
+   only at some probes (a display waking, a mode set), and they scroll
+   out of the buffer. */
+static void
+SNLabelDisplayPort (SNAudioDevice *d, int port)
+{
+  char name[64], parent[32], location[32], pin[64], eld[64], monitor[64];
+  size_t length;
+  const char *messages, *p, *q;
+  int nid, connected = -1;
+
+  d->display = -1;
+  if (d->kind != SNAudioKernel || strstr (d->name, "HDMI") == NULL)
+    return;
+  snprintf (name, sizeof (name), "dev.pcm.%d.%%location", d->unit);
+  length = sizeof (location) - 1;
+  if (sysctlbyname (name, location, &length, NULL, 0) != 0)
+    return;
+  location[length] = '\0';
+  snprintf (name, sizeof (name), "dev.pcm.%d.%%parent", d->unit);
+  length = sizeof (parent) - 1;
+  if (sysctlbyname (name, parent, &length, NULL, 0) != 0
+      || sscanf (location, "nid=%d", &nid) != 1)
+    return;
+  parent[length] = '\0';
+  monitor[0] = '\0';
+  if ((messages = SNKernelMessages ()) != NULL)
+    {
+      snprintf (pin, sizeof (pin), "%s: Pin sense: nid=%d ", parent, nid);
+      snprintf (eld, sizeof (eld), "%s: ELD nid=%d: Monitor_Name_String='",
+                parent, nid);
+      for (p = messages; (p = strstr (p, pin)) != NULL; p++)
+        {
+          q = strchr (p, '\n');
+          connected = strstr (p, "(connected") != NULL
+            && (q == NULL || strstr (p, "(connected") < q);
+        }
+      for (p = messages; (p = strstr (p, eld)) != NULL; p++)
+        {
+          const char *s = p + strlen (eld), *e = strchr (s, '\'');
+
+          if (e != NULL && (size_t) (e - s) < sizeof (monitor))
+            {
+              memcpy (monitor, s, (size_t) (e - s));
+              monitor[e - s] = '\0';
+            }
+        }
+    }
+  /* A monitor's name means it's there, whatever pin sense said last. */
+  if (monitor[0] != '\0' && connected != 0)
+    connected = 1;
+  d->display = connected;
+  if (connected == 1 && monitor[0] != '\0')
+    snprintf (d->name, sizeof (d->name), "%s (HDMI/DP %d)", monitor, port);
+  else if (connected == 0)
+    snprintf (d->name, sizeof (d->name), "HDMI/DP %d (no display)", port);
+  else
+    snprintf (d->name, sizeof (d->name), "HDMI/DP %d", port);
+}
+
 int
 SNAudioCopyDevices (SNAudio *a, SNAudioDevice *devices, int max)
 {
@@ -361,7 +519,12 @@ SNAudioCopyDevices (SNAudio *a, SNAudioDevice *devices, int max)
   char *text = SNReadSndstat (), *line, *next;
   int headsetCount = SNReadHeadsets (a, headsets, SNAudioMaxDevices);
   int unit = SNDefaultUnit ();
-  int count = 0, userspace = 0, headsetOwnsDsp = 0, i;
+  int count = 0, userspace = 0, headsetOwnsDsp = 0, i, same;
+  char routeOut[176], routeIn[176];
+  int mixer = SNReadRoute (routeOut, sizeof (routeOut), routeIn,
+                           sizeof (routeIn));
+  char seen[SNAudioMaxDevices * 2][160];
+  int nseen = 0;
 
   if (headsetCount < 0)
     headsetCount = 0;
@@ -381,7 +544,44 @@ SNAudioCopyDevices (SNAudio *a, SNAudioDevice *devices, int max)
         }
       if (count >= max || !SNParseLine (line, userspace, &d))
         continue;
-      if (d.kind == SNAudioKernel)
+      /* audiod's name: the description, " #n" for the nth alike, counted
+         over every device but its own mixer, as audiod counts. */
+      if (strcmp (d.ident, "dsp") != 0)
+        {
+          for (same = 0, i = 0; i < nseen; i++)
+            if (strcmp (seen[i], d.key) == 0)
+              same++;
+          if (nseen < (int) (sizeof (seen) / sizeof (seen[0])))
+            strlcpy (seen[nseen++], d.key, sizeof (seen[0]));
+          if (same > 0)
+            {
+              size_t n = strlen (d.key);
+
+              snprintf (d.key + n, sizeof (d.key) - n, " #%d", same + 1);
+            }
+          SNLabelDisplayPort (&d, same + 1);
+          /* "Realtek ALC897 (Analog)" twice: show the second as "… 2" */
+          if (same > 0 && d.display == -1 && strstr (d.name, "HDMI") == NULL)
+            {
+              size_t n = strlen (d.name);
+
+              snprintf (d.name + n, sizeof (d.name) - n, " %d", same + 1);
+            }
+        }
+      if (mixer)
+        {
+          /* audiod's mixer is /dev/dsp itself, not a device to choose. */
+          if (strcmp (d.ident, "dsp") == 0)
+            continue;
+          for (i = 0; i < headsetCount; i++)
+            if (strcmp (headsets[i].ident, d.ident) == 0)
+              break;
+          if (i < headsetCount)
+            continue;
+          d.defaultOut = d.play && strcmp (d.key, routeOut) == 0;
+          d.defaultIn = d.record && strcmp (d.key, routeIn) == 0;
+        }
+      else if (d.kind == SNAudioKernel)
         {
           /* A headset that took /dev/dsp has it, whatever the unit. */
           d.defaultOut = d.play && !headsetOwnsDsp && d.unit == unit;

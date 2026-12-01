@@ -2,16 +2,19 @@
  * Copyright (C) 2026 Joseph Maloney <pkgdemonteam@gmail.com>
  * SPDX-License-Identifier: BSD-2-Clause
  *
- * Copied unchanged from Sound.app (nextbsd/apps-settings Sound/SNAudio.h,
- * b3d97c0): the sound extra reads and sets the devices the same way.
- * Copy it again when the app's changes.
- *
  * SNAudio: the computer's sound devices, as a plain C interface, so the
  * app needn't see Mach's headers (GNUstep has its own; see the
  * GNUmakefile). The Dock's sound extra (apps-dock Extras/Sound) carries
  * a copy of this file and SNAudio.c; keep the two in step.
  *
- * NextBSD has no audio daemon. A sound device is one of:
+ * With audiod (nextbsd-userland src/audiod, nextbsd/nextbsd#781), /dev/dsp
+ * is the system mixer: it plays to the output and records from the input
+ * chosen here, by name (`key`), and moves programs' sound when they
+ * change. The ones in use are /var/run/audiod.plist's Output and Input;
+ * the mixer's own "dsp" isn't a device to choose and isn't listed.
+ * Without audiod (an older system), the default is hw.snd.default_unit.
+ *
+ * A sound device is one of:
  *
  *   - a kernel device, pcmN in /dev/sndstat: its volume and mute are
  *     its mixer's (/dev/mixerN ioctls, as any user). /dev/dsp and
@@ -32,6 +35,10 @@
  * Live updates: bluetoothd's org.nextbsd.bluetooth.{audio,device}
  * notifications write a byte to the wake descriptor given to
  * SNAudioOpen. OSS posts nothing, so mixers are read again by polling.
+ *
+ * Copied unchanged from Sound.app (nextbsd/apps-settings Sound/SNAudio.h,
+ * 76dcbf8): the sound extra reads and sets the devices the same way.
+ * Copy it again when the app's changes.
  */
 
 #ifndef _SN_AUDIO_H_
@@ -47,6 +54,8 @@
 typedef struct
 {
   char ident[32];		/* "pcm0", "dsp.bt0": unique, stable */
+  char key[176];		/* audiod's name: the sndstat description,
+                                   " #n" for the nth alike */
   char name[256];		/* "Realtek ALC257 (Analog)", the headset's */
   int kind;			/* SNAudio* */
   int unit;			/* pcmN's N; -1 */
@@ -56,6 +65,8 @@ typedef struct
   int defaultIn;		/* /dev/dsp records from it (and it's live) */
   char dsp[64];			/* "/dev/dsp0", "/dev/dsp.bt0" */
   char ctl[64];			/* virtual_oss's control device, or "" */
+  int display;			/* HDMI/DP: 1 a display is connected, 0 none,
+                                   -1 not an HDMI/DP output, or unknown */
 
   /* A Bluetooth headset. */
   char address[32];		/* "F8:73:DF:DF:1F:E9" */
@@ -74,6 +85,11 @@ typedef struct SNAudioMeter SNAudioMeter;
    Never NULL. */
 SNAudio *SNAudioOpen (int wakeFD);
 void SNAudioClose (SNAudio *audio);
+
+/* Is audiod, the system mixer, running? Then any output and input can be
+   chosen (NBSettingsHelper setSoundOutput:/setSoundInput: with the
+   device's key), and audiod moves programs' sound to it. */
+int SNAudioMixerRunning (void);
 
 /* Read every device again, outputs and inputs together, kernel devices
    first in unit order. Returns how many (at most max). */
