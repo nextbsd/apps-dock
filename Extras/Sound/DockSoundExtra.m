@@ -41,6 +41,7 @@
 #import <GNUstepBase/GNUstep.h>
 #import "DockExtra.h"
 #import "SNAudio.h"
+#import "DockSoundHelper.h"
 
 #include <sys/types.h>
 #include <sys/sysctl.h>
@@ -187,6 +188,8 @@ DockSoundName(const SNAudioDevice *device)
     }
   [self reloadDevices];
   [self update:nil];
+  /* the output may have moved (audiod's org.nextbsd.audio.route) */
+  [self fillOutputPopup];
   [_handle waitForDataInBackgroundAndNotifyForModes:
 	     DockSoundRunLoopModes()];
 }
@@ -458,9 +461,11 @@ DockSoundName(const SNAudioDevice *device)
   [self setVolume:(int)[sender tag]];
 }
 
-/* Only a kernel device can be chosen, by setting hw.snd.default_unit,
- * which needs root for now; a headset takes the output by itself when it
- * connects. The tag is the device's index. */
+/* A kernel device is chosen as Sound.app chooses it: with audiod, the
+ * system mixer, through SettingsHelper (any output, by the console user,
+ * and programs' sound moves to it); without it (an older system), by
+ * setting hw.snd.default_unit, which needs root. A headset takes the
+ * output by itself when it connects. The tag is the device's index. */
 - (void) chooseOutput: (id)sender
 {
   int index = (int)[([sender isKindOfClass:[NSPopUpButton class]]
@@ -472,13 +477,31 @@ DockSoundName(const SNAudioDevice *device)
     {
       return;
     }
-  unit = _devices[index].unit;
-  if (sysctlbyname("hw.snd.default_unit", NULL, NULL, &unit, sizeof(unit)) != 0)
+  if (SNAudioMixerRunning())
     {
-      NSLog(@"Sound extra: can't choose pcm%d as the output (%s)",
-	    unit, strerror(errno));
-      NSBeep();
+      int status = DockSoundSetDevice(_devices[index].key, 1);
+
+      if (status != 0)
+	{
+	  NSLog(@"Sound extra: can't choose %@ as the output (%d)",
+		DockSoundName(&_devices[index]), status);
+	  NSBeep();
+	}
     }
+  else
+    {
+      unit = _devices[index].unit;
+      if (sysctlbyname("hw.snd.default_unit", NULL, NULL, &unit,
+		       sizeof(unit)) != 0)
+	{
+	  NSLog(@"Sound extra: can't choose pcm%d as the output (%s)",
+		unit, strerror(errno));
+	  NSBeep();
+	}
+    }
+  /* audiod moves the mixer, then posts org.nextbsd.audio.route, which
+   * SNAudio passes on through the pipe: the extra reads the devices
+   * again then. Read them now too, for the default_unit case. */
   [self reloadDevices];
   [self update:nil];
   [self fillOutputPopup];
@@ -490,7 +513,8 @@ DockSoundName(const SNAudioDevice *device)
   SNAudioDevice *output = [self output];
 
   return i == _output
-    || (geteuid() == 0 && _devices[i].kind == SNAudioKernel
+    || ((SNAudioMixerRunning() || geteuid() == 0)
+	&& _devices[i].kind == SNAudioKernel
 	&& (output == NULL || output->kind == SNAudioKernel));
 }
 
