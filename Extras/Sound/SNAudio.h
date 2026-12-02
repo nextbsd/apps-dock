@@ -37,8 +37,8 @@
  * SNAudioOpen. OSS posts nothing, so mixers are read again by polling.
  *
  * Copied unchanged from Sound.app (nextbsd/apps-settings Sound/SNAudio.h,
- * 76dcbf8): the sound extra reads and sets the devices the same way.
- * Copy it again when the app's changes.
+ * with nextbsd/nextbsd#784's headset changes): the sound extra reads and
+ * sets the devices the same way. Copy it again when the app's changes.
  */
 
 #ifndef _SN_AUDIO_H_
@@ -114,8 +114,9 @@ int SNAudioSetOutputMuted (SNAudio *audio, const SNAudioDevice *device,
 int SNAudioOutputHasVolume (const SNAudioDevice *device);
 int SNAudioOutputVolumeIsCoarse (const SNAudioDevice *device);
 
-/* An input's gain (0-100): a kernel device's recording level. A
-   headset's microphone gain is set on the headset, so ENODEV. */
+/* An input's gain (0-100): a kernel device's recording level; a
+   virtual device's or a headset's, its mixer's recording gain in 6 dB
+   steps (a headset's 100% is bluetoothd's 12 dB boost). */
 int SNAudioGetInputVolume (SNAudio *audio, const SNAudioDevice *device,
                            int *volume);
 int SNAudioSetInputVolume (SNAudio *audio, const SNAudioDevice *device,

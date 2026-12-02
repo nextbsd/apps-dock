@@ -210,6 +210,8 @@ SNReadHeadsets (SNAudio *a, SNAudioDevice *out, int max)
                                    &rssi, profiles, &paired, &st), -1);
       strlcpy (d->name, st == bt_status_success_e && name[0] != '\0'
                ? name : address, sizeof (d->name));
+      /* audiod names a headset's output and input by its name too. */
+      strlcpy (d->key, d->name, sizeof (d->key));
       /* bluetoothd keeps a headset's mixer while the headset is away,
          to play again when it's back; until then the mixer answers
          nothing, and its devices aren't usable. */
@@ -609,7 +611,19 @@ SNAudioCopyDevices (SNAudio *a, SNAudioDevice *devices, int max)
      it). */
   for (i = 0; i < headsetCount && count < max; i++)
     if (headsets[i].linkUp)
-      devices[count++] = headsets[i];
+      {
+        SNAudioDevice *h = &headsets[i];
+
+        /* With audiod, /dev/dsp is its mixer, which plays to a headset
+           (and records from it) like any other device, by name
+           (nextbsd/nextbsd#784). */
+        if (mixer)
+          {
+            h->defaultOut = h->play && strcmp (h->key, routeOut) == 0;
+            h->defaultIn = h->record && strcmp (h->key, routeIn) == 0;
+          }
+        devices[count++] = *h;
+      }
   return count;
 }
 
@@ -1030,6 +1044,14 @@ SNSetRxAmp (struct virtual_oss_io_info *info, int shift)
 #define SNShiftLevels 8
 #define SNSilentShift (-31)
 
+/* bluetoothd starts a headset's mixer recording 12 dB up (audio.h
+   AUDIO_MIC_BOOST): that is the headset's 100%. */
+static int
+SNMicBoost (const SNAudioDevice *d)
+{
+  return d->kind == SNAudioBluetooth ? 2 : 0;
+}
+
 static int
 SNVolumeForShift (int shift)
 {
@@ -1153,9 +1175,13 @@ SNAudioGetInputVolume (SNAudio *a, const SNAudioDevice *d, int *volume)
   *volume = 0;
   if (d->kind == SNAudioKernel)
     return SNMixerGet (d, 0, volume, NULL);
-  if (d->kind == SNAudioVirtual && SNEachChannel (d, NULL, 0, &info) == 0)
+  /* A virtual device's, or a headset's mixer's: what its clients
+     record (audiod's mixer, with audiod), in 6 dB steps; a headset's
+     100% is bluetoothd's boost. */
+  if ((d->kind == SNAudioVirtual || d->kind == SNAudioBluetooth)
+      && d->ctl[0] != '\0' && SNEachChannel (d, NULL, 0, &info) == 0)
     {
-      *volume = SNVolumeForShift (info.rx_amp);
+      *volume = SNVolumeForShift (info.rx_amp - SNMicBoost (d));
       return 0;
     }
   errno = ENODEV;
@@ -1167,14 +1193,19 @@ SNAudioSetInputVolume (SNAudio *a, const SNAudioDevice *d, int volume)
 {
   if (d->kind == SNAudioKernel)
     return SNMixerSet (d, 0, volume);
-  if (d->kind == SNAudioVirtual)
+  if (d->kind == SNAudioVirtual
+      || (d->kind == SNAudioBluetooth && d->ctl[0] != '\0'))
     {
       struct virtual_oss_io_info info;
 
+      int boost = SNMicBoost (d), shift;
+
       if (SNEachChannel (d, NULL, 0, &info) != 0)
         return -1;
+      shift = SNShiftForVolume (volume, info.rx_amp - boost);
       return SNEachChannel (d, SNSetRxAmp,
-                            SNShiftForVolume (volume, info.rx_amp), NULL);
+                            shift == SNSilentShift ? shift : shift + boost,
+                            NULL);
     }
   errno = ENODEV;
   return -1;
@@ -1243,6 +1274,16 @@ SNMeterChild (const char *ctl, int out)
           if (peak.peak_value > top)
             top = peak.peak_value;
         }
+      /* What's recorded is the peak after the clients' gain (a
+         headset's boost): show that. */
+      {
+        struct virtual_oss_io_info io;
+
+        memset (&io, 0, sizeof (io));
+        if (ioctl (fd, VIRTUAL_OSS_GET_DEV_INFO, &io) == 0)
+          top = io.rx_amp >= 0 ? top << (io.rx_amp > 8 ? 8 : io.rx_amp)
+            : top >> (-io.rx_amp > 31 ? 31 : -io.rx_amp);
+      }
       level = full <= 0 ? 0.0f
         : (top >= full ? 1.0f : (float) top / (float) full);
       if (write (out, &level, sizeof (level)) != sizeof (level))
