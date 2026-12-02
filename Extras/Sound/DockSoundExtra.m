@@ -461,11 +461,12 @@ DockSoundName(const SNAudioDevice *device)
   [self setVolume:(int)[sender tag]];
 }
 
-/* A kernel device is chosen as Sound.app chooses it: with audiod, the
- * system mixer, through SettingsHelper (any output, by the console user,
- * and programs' sound moves to it); without it (an older system), by
- * setting hw.snd.default_unit, which needs root. A headset takes the
- * output by itself when it connects. The tag is the device's index. */
+/* An output is chosen as Sound.app chooses it: with audiod, the system
+ * mixer, through SettingsHelper (any output, a Bluetooth headset too, by
+ * the console user, and programs' sound moves to it); without it (an
+ * older system), a kernel device by setting hw.snd.default_unit, which
+ * needs root, and a headset takes the output by itself when it connects.
+ * The tag is the device's index. */
 - (void) chooseOutput: (id)sender
 {
   int index = (int)[([sender isKindOfClass:[NSPopUpButton class]]
@@ -473,7 +474,7 @@ DockSoundName(const SNAudioDevice *device)
   int unit;
 
   if (index < 0 || index >= _count || index == _output
-      || _devices[index].kind != SNAudioKernel)
+      || (_devices[index].kind != SNAudioKernel && !SNAudioMixerRunning()))
     {
       return;
     }
@@ -512,10 +513,18 @@ DockSoundName(const SNAudioDevice *device)
 {
   SNAudioDevice *output = [self output];
 
-  return i == _output
-    || ((SNAudioMixerRunning() || geteuid() == 0)
-	&& _devices[i].kind == SNAudioKernel
-	&& (output == NULL || output->kind == SNAudioKernel));
+  if (i == _output)
+    {
+      return YES;
+    }
+  /* With audiod any output, a headset too (nextbsd/nextbsd#784). */
+  if (SNAudioMixerRunning())
+    {
+      return YES;
+    }
+  return geteuid() == 0
+    && _devices[i].kind == SNAudioKernel
+    && (output == NULL || output->kind == SNAudioKernel);
 }
 
 - (void) fillOutputPopup
@@ -593,9 +602,9 @@ DockSoundName(const SNAudioDevice *device)
 					    pullsDown:NO];
   [_outputPopup setTarget:self];
   [_outputPopup setAction:@selector(chooseOutput:)];
-  [_outputPopup setToolTip:@"The output device. A Bluetooth headset takes "
-		@"the output when it connects; choosing a built-in one needs "
-		@"administrator rights."];
+  [_outputPopup setToolTip:@"The output device. Sound that's playing moves "
+		@"to the one you choose; a Bluetooth headset becomes the "
+		@"output when it connects."];
   [content addSubview:_outputPopup];
 }
 
