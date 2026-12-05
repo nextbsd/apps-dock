@@ -84,7 +84,7 @@
   item->_pinned = YES;
   item->_usesDockBehaviorDefaults = YES;
   item->_wigglesOnLaunch = YES;
-  item->_wigglesOnActivation = YES;
+  item->_wigglesOnActivation = NO;	/* nextbsd/nextbsd#821 */
   item->_wigglesOnAttentionRequest = YES;
   ASSIGNCOPY(item->_path, path);
   ASSIGNCOPY(item->_iconPath, iconPath);
@@ -117,7 +117,7 @@
   item->_pinned = NO;
   item->_usesDockBehaviorDefaults = YES;
   item->_wigglesOnLaunch = YES;
-  item->_wigglesOnActivation = YES;
+  item->_wigglesOnActivation = NO;	/* nextbsd/nextbsd#821 */
   item->_wigglesOnAttentionRequest = YES;
   ASSIGNCOPY(item->_title, displayTitle);
   ASSIGN(item->_icon, icon);

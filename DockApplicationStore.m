@@ -262,7 +262,7 @@ static NSString *DockOpenAtLoginApplicationsDefaultsKey = @"DockOpenAtLoginAppli
   [item setWigglesOnActivation:
 	  [self boolValueFromRecord:record
 				key:DockApplicationWigglesOnActivationKey
-		       defaultValue:YES]];
+		       defaultValue:NO]];
   [item setWigglesOnAttentionRequest:
 	  [self boolValueFromRecord:record
 				key:DockApplicationWigglesOnAttentionRequestKey

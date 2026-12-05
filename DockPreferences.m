@@ -714,9 +714,12 @@ modeValue(id modes, NSString *mode, NSString *key)
 {
   NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
 
+  /* Off unless the user turns it on (nextbsd/nextbsd#821): bringing an
+     app that's already running forward shouldn't bounce its icon. A bounce
+     means it's launching or wants your attention. */
   if (![defaults objectForKey:DockWigglesOnActivationDefaultsKey])
     {
-      return YES;
+      return NO;
     }
 
   return [defaults boolForKey:DockWigglesOnActivationDefaultsKey];
