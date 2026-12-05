@@ -100,6 +100,8 @@ DockViewCalibratedBackgroundColor(NSColor *color)
 - (void) setPinnedItemCount: (NSUInteger)count;
 - (void) orderOverlayFront: (NSWindow *)window;
 - (void) keepIndicatorAboveIconOfItem: (DockItem *)item;
+- (void) keepIndicatorsAboveIcons;
+- (void) keepIndicatorsAboveIconsSoon;
 - (void) syncIconWindows;
 - (void) updateIconWindowPositions;
 - (void) positionIconWindow: (NSWindow *)window

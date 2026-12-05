@@ -170,12 +170,17 @@ static BOOL DockOverlayIsTile(NSWindow *window);
 {
   if (_kind == 0 && _item) [_dock keepIndicatorAboveIconOfItem:_item];
   [_dock mouseDown:[self dockEvent:event]];
+  /* The click can launch the app, and its running dot is made then, while
+   * WindowServer's raise-on-click lifts this tile over it. Put the dots
+   * back on top now and once the raise has gone through. */
+  if (_kind == 0) [_dock keepIndicatorsAboveIconsSoon];
 }
 
 - (void) rightMouseDown: (NSEvent *)event
 {
   if (_kind == 0 && _item) [_dock keepIndicatorAboveIconOfItem:_item];
   [_dock rightMouseDown:[self dockEvent:event]];
+  if (_kind == 0) [_dock keepIndicatorsAboveIconsSoon];
 }
 
 - (void) mouseDragged: (NSEvent *)event
@@ -534,6 +539,26 @@ static BOOL DockOverlayIsTile(NSWindow *window)
 
   if ([icon isVisible] && [indicator isVisible])
     [indicator orderWindow:NSWindowAbove relativeTo:[icon windowNumber]];
+}
+
+/* Every running dot over its icon. A tile clicked to launch its app is
+ * raised by WindowServer after the Dock has made the dot (in any Dock
+ * position or style), so the dot ended up hidden under it. */
+- (void) keepIndicatorsAboveIcons
+{
+  for (DockItem *item in _items)
+    [self keepIndicatorAboveIconOfItem:item];
+}
+
+- (void) keepIndicatorsAboveIconsSoon
+{
+  [self keepIndicatorsAboveIcons];
+  [NSObject cancelPreviousPerformRequestsWithTarget:self
+    selector:@selector(keepIndicatorsAboveIcons) object:nil];
+  [self performSelector:@selector(keepIndicatorsAboveIcons) withObject:nil
+    afterDelay:0.0];
+  [self performSelector:@selector(keepIndicatorsAboveIcons) withObject:nil
+    afterDelay:0.3];
 }
 
 - (void) syncIconWindows
