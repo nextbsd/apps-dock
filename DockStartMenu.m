@@ -273,11 +273,13 @@ StartAskLoginWindow(const char *what)
   [(DockStartView *)_content reload];
 }
 
-/* Every app, by name: /System/Applications, /Local/Applications and
-   ~/Applications, each once (links to an app count as the app). */
+/* Every app, by name: /System/Applications, its Preferences folder (the
+   settings apps), /Local/Applications and ~/Applications, each once (links
+   to an app count as the app). */
 - (NSArray *) applications
 {
   NSArray *folders = [NSArray arrayWithObjects:@"/System/Applications",
+      @"/System/Applications/Preferences",
       @"/Local/Applications",
       [NSHomeDirectory() stringByAppendingPathComponent:@"Applications"], nil];
   NSMutableDictionary *found = [NSMutableDictionary dictionary];
