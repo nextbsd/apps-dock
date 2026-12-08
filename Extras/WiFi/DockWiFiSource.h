@@ -18,7 +18,7 @@
  */
 
 /*
- * The Wi-Fi extra's data source: the State:/Network/Interface/<if>/AirPort
+ * The WLAN extra's data source: the State:/Network/Interface/<if>/AirPort
  * entries wland publishes in SystemConfiguration's dynamic store, watched
  * with SCDynamicStore notifications. A plain C interface, so that the
  * extra itself needn't see CoreFoundation's headers (GNUstep has its

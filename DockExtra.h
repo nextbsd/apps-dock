@@ -112,7 +112,7 @@
 /* Called once, after the bundle is loaded. Start watching the extra's
  * data source here. */
 - (id) initWithDockHost: (id <DockExtraHost>)host;
-/* NO when there is nothing to show (no Wi-Fi radio, no battery, no
+/* NO when there is nothing to show (no WLAN radio, no battery, no
  * sound device): the Dock then gives the extra no tile. Call
  * -dockExtraAvailabilityDidChange: when this changes. */
 - (BOOL) isAvailable;

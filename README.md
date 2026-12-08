@@ -164,11 +164,11 @@ the top) the extras leave the Dock and go into the menu bar, as macOS's
 ControlCenter puts its items there (#41): each one is its own
 `NSStatusItem` (public `NSStatusBar` API; on WindowServer the backend makes
 it a status item slot, nextbsd/libs-back#41, apps-windowserver#97), drawn in
-the bar's text colour, left to right Input, Bluetooth, Wi-Fi, Sound,
+the bar's text colour, left to right Input, Bluetooth, WLAN, Sound,
 Battery, then the clock as text ("Thu 19 Nov 00:18", following its 24-hour,
 seconds and date settings) at the right end. A click drops the extra's menu
 below it, the one its tile's right-click shows, ending with "Open …
-Settings"; panels it opens (the calendar, a Wi-Fi password) go below the bar
+Settings"; panels it opens (the calendar, a WLAN password) go below the bar
 at its right end. Switching the menu style in Workspace Preferences moves
 them between the Dock and the menu bar at once, and a centred Dock shrinks
 or grows with them. Hiding an extra (**Settings → Extras**, or a settings
@@ -188,7 +188,7 @@ also gets an alternate image in the highlighted text colour, for while its
 menu is open.
 
 As on macOS, an extra appears by itself only where its hardware is (a
-battery, a Wi-Fi radio, a Bluetooth controller, a sound device, two
+battery, a WLAN radio, a Bluetooth controller, a sound device, two
 keyboard layouts or more); the clock is always there. Its menu gives the
 quick controls and ends with **Open X Settings…**, which opens the
 settings app with the rest (`Bluetooth.app`, `Energy.app`,
@@ -236,7 +236,7 @@ into `$(GNUSTEP_LIBRARY)/DockExtras` with it.
 
 Bundled extras:
 
-- **Wi-Fi** (`WiFi.dockextra`): signal bars for the network wland has
+- **WLAN** (`WiFi.dockextra`): signal bars for the network wland has
   joined, or empty bars when it hasn't; the network in the tooltip. The
   state is wland's `State:/Network/Interface/<if>/AirPort` in
   SystemConfiguration, watched with SCDynamicStore notifications. The

@@ -601,7 +601,7 @@
     }
   label = [self labelWithTitle:
 		  @"Drag an extra in the Dock to move it. An extra with "
-		@"nothing to show (no Wi-Fi, battery or sound) has no tile."
+		@"nothing to show (no WLAN, battery or sound) has no tile."
 			 frame:NSMakeRect(18, 300 - 26.0 * [extras count],
 					  390, 40)];
   [label setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
