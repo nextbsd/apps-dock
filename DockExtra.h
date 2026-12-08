@@ -101,6 +101,7 @@
 @optional
 /* An "Open ... Settings" item that launches the first of these apps
  * ("Bluetooth", "Energy") found in ~/Applications, /System/Applications,
+ * /System/Applications/Preferences (where the settings apps are),
  * /Local/Applications or /Network/Applications, or nil when none is
  * installed. Its target is the host. Use DockExtraAddSettingsItem(). */
 - (NSMenuItem *) dockExtraSettingsItemWithTitle: (NSString *)title

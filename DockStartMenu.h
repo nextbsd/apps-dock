@@ -24,8 +24,8 @@
  * Start (Command) key on its own open it (WindowServer sends the tap to a
  * Dock that shows a Start menu). A search field that finds apps, settings
  * and files in Desktop, Documents and Downloads as you type; the pinned
- * apps; All apps, every app in /System/Applications, /Local/Applications
- * and ~/Applications; and the user, with a power menu (Log Out, Restart,
+ * apps; All apps, every app in /System/Applications, its Preferences
+ * folder (the settings apps), /Local/Applications and ~/Applications; and the user, with a power menu (Log Out, Restart,
  * Shut Down), which asks loginwindow through its control socket. It closes
  * on Escape, on a click elsewhere, and once something opens.
  *

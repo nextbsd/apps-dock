@@ -355,6 +355,7 @@
 				[NSHomeDirectory()
 				  stringByAppendingPathComponent:@"Applications"],
 			      @"/System/Applications",
+			      @"/System/Applications/Preferences",
 			      @"/Local/Applications",
 			      @"/Network/Applications", nil];
   NSUInteger i, j;
