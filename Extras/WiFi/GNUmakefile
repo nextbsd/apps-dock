@@ -1,6 +1,6 @@
 include $(GNUSTEP_MAKEFILES)/common.make
 
-# The Wi-Fi Dock extra (apps-dock#6).
+# The WLAN Dock extra (apps-dock#6).
 BUNDLE_NAME = WiFi
 BUNDLE_EXTENSION = .dockextra
 BUNDLE_INSTALL_DIR = $(GNUSTEP_LIBRARY)/DockExtras

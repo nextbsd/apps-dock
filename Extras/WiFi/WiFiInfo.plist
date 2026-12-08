@@ -1,6 +1,6 @@
 {
   CFBundleIdentifier = "org.nextbsd.dockextra.wifi";
-  CFBundleName = "Wi-Fi";
+  CFBundleName = "WLAN";
   DockExtraDefaultPosition = 10;
   DockExtraMenuBarPosition = 15;
 }

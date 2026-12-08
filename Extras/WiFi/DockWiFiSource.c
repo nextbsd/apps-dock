@@ -61,7 +61,7 @@ DockWiFiOpen(int wakeFD)
   CFStringRef pattern;
   CFArrayRef patterns;
 
-  store = SCDynamicStoreCreate(NULL, CFSTR("Dock Wi-Fi extra"),
+  store = SCDynamicStoreCreate(NULL, CFSTR("Dock WLAN extra"),
 			       DockWiFiChanged, &context);
   if (store == NULL)
     {

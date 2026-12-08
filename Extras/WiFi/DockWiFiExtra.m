@@ -18,7 +18,7 @@
  */
 
 /*
- * The Wi-Fi Dock extra: signal bars for the network wland has joined, or
+ * The WLAN Dock extra: signal bars for the network wland has joined, or
  * empty bars when it isn't connected; the network's name in the tooltip.
  *
  * State comes from wland's State:/Network/Interface/<if>/AirPort entries
@@ -369,7 +369,7 @@ DockWiFiParseScan(NSData *data)
   NS_DURING
     [task launch];
   NS_HANDLER
-    NSLog(@"Wi-Fi extra: can't run %@: %@", DockWiFiTool, localException);
+    NSLog(@"WLAN extra: can't run %@: %@", DockWiFiTool, localException);
     return;
   NS_ENDHANDLER
   /* wlan's output is small; read it in the background as it comes. */
@@ -468,7 +468,7 @@ DockWiFiParseScan(NSData *data)
     }
   else
     {
-      NSLog(@"Wi-Fi extra: wlan scan failed: %@",
+      NSLog(@"WLAN extra: wlan scan failed: %@",
 	    AUTORELEASE([[NSString alloc]
 			  initWithData:[result objectForKey:@"error"]
 			      encoding:NSUTF8StringEncoding]));
@@ -524,16 +524,16 @@ DockWiFiParseScan(NSData *data)
 
   if ([self connected])
     {
-      return [NSString stringWithFormat:@"Wi-Fi: %s (%d dBm, channel %d, %s)%@",
+      return [NSString stringWithFormat:@"WLAN: %s (%d dBm, channel %d, %s)%@",
 		       _state.ssid, _state.rssi, _state.channel,
 		       _state.security, test];
     }
   if (_haveState && _state.ssid[0])
     {
-      return [NSString stringWithFormat:@"Wi-Fi: joining %s%@",
+      return [NSString stringWithFormat:@"WLAN: joining %s%@",
 		       _state.ssid, test];
     }
-  return [NSString stringWithFormat:@"Wi-Fi: not connected%@", test];
+  return [NSString stringWithFormat:@"WLAN: not connected%@", test];
 }
 
 /* Menu and joining */
@@ -546,7 +546,7 @@ DockWiFiParseScan(NSData *data)
 
 - (NSMenu *) menuForEvent: (NSEvent *)event
 {
-  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Wi-Fi"]);
+  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"WLAN"]);
   NSString *current = [self connected] || (_haveState && _state.ssid[0])
     ? [NSString stringWithUTF8String:_state.ssid] : nil;
   NSMenuItem *item;
@@ -555,14 +555,14 @@ DockWiFiParseScan(NSData *data)
   [menu setAutoenablesItems:NO];
   if ([self connected])
     {
-      [self addInfo:[NSString stringWithFormat:@"Wi-Fi: %@", current]
+      [self addInfo:[NSString stringWithFormat:@"WLAN: %@", current]
 	     toMenu:menu];
     }
   else
     {
-      [self addInfo:current ? [NSString stringWithFormat:@"Wi-Fi: joining %@",
+      [self addInfo:current ? [NSString stringWithFormat:@"WLAN: joining %@",
 					current]
-		    : @"Wi-Fi: not connected"
+		    : @"WLAN: not connected"
 	     toMenu:menu];
     }
   if (current)
@@ -630,7 +630,7 @@ DockWiFiParseScan(NSData *data)
 					initWithData:[result objectForKey:@"error"]
 					    encoding:NSUTF8StringEncoding]);
 
-      NSRunAlertPanel(@"Wi-Fi", @"%@", @"OK", nil, nil,
+      NSRunAlertPanel(@"WLAN", @"%@", @"OK", nil, nil,
 		      [message length] ? message : @"wlan(8) failed.");
     }
   [self readState];
@@ -670,7 +670,7 @@ DockWiFiParseScan(NSData *data)
 					      styleMask:NSTitledWindowMask
 						backing:NSBackingStoreBuffered
 						  defer:NO];
-  [_passwordPanel setTitle:@"Join Wi-Fi Network"];
+  [_passwordPanel setTitle:@"Join WLAN Network"];
   [_passwordPanel setReleasedWhenClosed:NO];
   [_passwordPanel setFloatingPanel:YES];
   content = [_passwordPanel contentView];
