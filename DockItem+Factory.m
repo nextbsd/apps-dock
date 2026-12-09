@@ -105,6 +105,32 @@
 }
 
 
++ (id) folderItemWithPath: (NSString *)path title: (NSString *)title icon: (NSImage *)icon
+{
+  DockItem *item = AUTORELEASE([[self alloc] init]);
+
+  item->_kind = DockItemFolder;
+  item->_state = DockItemNotRunning;
+  item->_pinned = YES;
+  item->_fixed = YES;
+  item->_usesDockBehaviorDefaults = YES;
+  ASSIGNCOPY(item->_path, path);
+  ASSIGNCOPY(item->_title, title);
+  ASSIGN(item->_icon, icon);
+  ASSIGN(item->_originalIcon, icon);
+  item->_dockTile = [[NSDockTile alloc] init];
+  [item->_dockTile setOwner:item];
+  {
+    DockTileIconView *iconView = AUTORELEASE([[DockTileIconView alloc]
+					       initWithFrame:NSMakeRect(0, 0, 46, 46)]);
+    [iconView setIcon:icon];
+    [iconView setTitle:title];
+    [item->_dockTile setContentView:iconView];
+  }
+  return item;
+}
+
+
 + (id) x11ItemWithTitle: (NSString *)title window: (unsigned long)xWindow icon: (NSImage *)icon hidden: (BOOL)hidden
 {
   DockItem *item = AUTORELEASE([[self alloc] init]);

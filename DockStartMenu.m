@@ -364,6 +364,11 @@ StartAskLoginWindow(const char *what)
 
   [pinned addObject:[NSDictionary dictionaryWithObjectsAndKeys:
       @"fileviewer", @"kind", @"File Viewer", @"title", nil]];
+  /* Preferences, right after it and always there, as in the Dock
+     (nextbsd/nextbsd#852): it lists the settings apps. */
+  if ([fm fileExistsAtPath:@"/System/Applications/Preferences"])
+    [pinned addObject:[NSDictionary dictionaryWithObjectsAndKeys:
+	@"preferences", @"kind", @"Preferences", @"title", nil]];
   for (i = 0; i < [paths count] && [pinned count] < 3 * StartColumns; i++)
     {
       NSString *path = [paths objectAtIndex:i];
@@ -388,6 +393,14 @@ StartAskLoginWindow(const char *what)
     }
   if ([kind isEqual:@"power"])
     return;
+  if ([kind isEqual:@"preferences"])
+    {
+      if ([_target respondsToSelector:@selector(popUpPreferencesMenuInView:)])
+	[_target performSelector:@selector(popUpPreferencesMenuInView:)
+		      withObject:[self contentView]];
+      [self close];
+      return;
+    }
   [self close];
   if ([kind isEqual:@"fileviewer"])
     [_target performSelector:_openFileViewer];
@@ -704,6 +717,9 @@ StartAskLoginWindow(const char *what)
 
   if ([kind isEqual:@"fileviewer"])
     icon = [NSImage imageNamed:@"common_Folder"];
+  else if ([kind isEqual:@"preferences"])
+    icon = AUTORELEASE([[NSImage alloc] initWithContentsOfFile:
+	     [[NSBundle mainBundle] pathForResource:@"Preferences" ofType:@"png"]]);
   else
     icon = [[NSWorkspace sharedWorkspace] iconForFile:[item objectForKey:@"path"]];
   [icon drawInRect:rect fromRect:NSZeroRect operation:NSCompositeSourceOver

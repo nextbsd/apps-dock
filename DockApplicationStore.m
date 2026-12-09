@@ -85,6 +85,12 @@ static NSString *DockOpenAtLoginApplicationsDefaultsKey = @"DockOpenAtLoginAppli
   NSUInteger i;
   DockPreferences *preferences = AUTORELEASE([[DockPreferences alloc] init]);
 
+  /* A new account's Dock keeps Software (nextbsd/nextbsd#852), after
+     the Preferences tile; it can be removed like any app. Once anything
+     is kept or removed the list is the user's. */
+  if (paths == nil)
+    paths = [NSArray arrayWithObject:@"/System/Applications/Software.app"];
+
   if (![paths isKindOfClass:[NSArray class]])
     {
       return;

@@ -27,6 +27,7 @@
   BOOL droppedCoreService = NO;
 
   [_applicationStore loadPersistedApplicationsIntoItems:_items];
+  [self insertPreferencesItem];
   for (i = [_items count] - 1; i >= 0; i--)
     {
       NSString *path = [[_items objectAtIndex:i] path];
@@ -79,6 +80,113 @@
 - (BOOL) dockHasApplicationPath: (NSString *)path
 {
   return [_applicationStore items:_items haveApplicationPath:path];
+}
+
+/*
+ * The Preferences tile (nextbsd/nextbsd#852): right after the Workspace
+ * tile, always there, never removed or moved. A click lists the settings
+ * apps in /System/Applications/Preferences; choosing one opens it.
+ */
+- (NSString *) preferencesFolderPath
+{
+  return @"/System/Applications/Preferences";
+}
+
+- (NSImage *) preferencesIcon
+{
+  static NSImage *icon = nil;
+
+  if (icon == nil)
+    {
+      NSString *path = [[NSBundle mainBundle] pathForResource:@"Preferences"
+						       ofType:@"png"];
+      if (path != nil)
+	icon = [[NSImage alloc] initWithContentsOfFile:path];
+      if (icon == nil)
+	icon = RETAIN([[NSWorkspace sharedWorkspace]
+			iconForFile:[self preferencesFolderPath]]);
+    }
+  return icon;
+}
+
+- (void) insertPreferencesItem
+{
+  BOOL isDir = NO;
+  NSUInteger i;
+
+  for (i = 0; i < [_items count]; i++)
+    if ([(DockItem *)[_items objectAtIndex:i] kind] == DockItemFolder)
+      return;
+  if (![[NSFileManager defaultManager] fileExistsAtPath:[self preferencesFolderPath]
+					    isDirectory:&isDir] || !isDir)
+    return;
+  [_items insertObject:[DockItem folderItemWithPath:[self preferencesFolderPath]
+					      title:@"Preferences"
+					       icon:[self preferencesIcon]]
+	       atIndex:0];
+}
+
+/* The settings apps by name, each with its icon; then the folder. */
+- (NSMenu *) preferencesMenu
+{
+  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Preferences"]);
+  NSString *folder = [self preferencesFolderPath];
+  NSArray *names = [[[NSFileManager defaultManager] directoryContentsAtPath:folder]
+		     sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)];
+  NSUInteger i;
+  NSMenuItem *menuItem;
+
+  [menu setAutoenablesItems:NO];
+  for (i = 0; i < [names count]; i++)
+    {
+      NSString *name = [names objectAtIndex:i];
+      NSString *path = [folder stringByAppendingPathComponent:name];
+      NSImage *icon;
+
+      if (![[name pathExtension] isEqual:@"app"])
+	continue;
+      menuItem = AUTORELEASE([[NSMenuItem alloc]
+			       initWithTitle:[name stringByDeletingPathExtension]
+				      action:@selector(openSettingsApplication:)
+			       keyEquivalent:@""]);
+      [menuItem setTarget:self];
+      [menuItem setRepresentedObject:path];
+      icon = [[[NSWorkspace sharedWorkspace] iconForFile:path] copy];
+      if (icon != nil)
+	{
+	  [icon setScalesWhenResized:YES];
+	  [icon setSize:NSMakeSize(16, 16)];
+	  [menuItem setImage:AUTORELEASE(icon)];
+	}
+      [menu addItem:menuItem];
+    }
+  [menu addItem:[NSMenuItem separatorItem]];
+  menuItem = AUTORELEASE([[NSMenuItem alloc] initWithTitle:@"Open Preferences Folder"
+						    action:@selector(openPreferencesFolder:)
+					     keyEquivalent:@""]);
+  [menuItem setTarget:self];
+  [menu addItem:menuItem];
+  return menu;
+}
+
+- (void) openSettingsApplication: (id)sender
+{
+  [[NSWorkspace sharedWorkspace] launchApplication:[sender representedObject]];
+}
+
+- (void) openPreferencesFolder: (id)sender
+{
+  [[NSWorkspace sharedWorkspace] selectFile:nil
+		   inFileViewerRootedAtPath:[self preferencesFolderPath]];
+}
+
+- (void) popUpPreferencesMenuInView: (NSView *)view
+{
+  NSEvent *event = [NSApp currentEvent];
+
+  if (event == nil || view == nil)
+    return;
+  [NSMenu popUpContextMenu:[self preferencesMenu] withEvent:event forView:view];
 }
 
 - (NSUInteger) pinnedApplicationCount

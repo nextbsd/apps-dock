@@ -370,6 +370,8 @@
 }
 
 - (BOOL) gapBefore { return _gapBefore; }
+- (BOOL) isFixed { return _fixed; }
+- (void) setFixed: (BOOL)fixed { _fixed = fixed; }
 - (void) setGapBefore: (BOOL)gap { _gapBefore = gap; }
 
 @end

@@ -121,6 +121,11 @@
 - (NSString *) persistedApplicationArgumentsFromRecord: (id)record;
 - (BOOL) dockHasApplicationPath: (NSString *)path;
 - (NSUInteger) pinnedApplicationCount;
+- (NSString *) preferencesFolderPath;
+- (NSImage *) preferencesIcon;
+- (void) insertPreferencesItem;
+- (NSMenu *) preferencesMenu;
+- (void) popUpPreferencesMenuInView: (NSView *)view;
 - (NSString *) normalizedPath: (NSString *)path;
 - (NSArray *) commandSearchPathComponents;
 - (NSString *) procFilesystemPath;
