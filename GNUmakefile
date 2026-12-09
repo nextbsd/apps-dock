@@ -62,7 +62,8 @@ Resources/Dock.tiff \
 Resources/GNUstep.tiff \
 Resources/Recycler.GNUstep.xpm \
 Resources/gnustep_whale.png \
-Resources/GNUstep_circle.png
+Resources/GNUstep_circle.png \
+Resources/Preferences.png
 
 # Loop-scoped declarations: GCC's Objective-C default predates C99.
 ADDITIONAL_OBJCFLAGS += -std=gnu99

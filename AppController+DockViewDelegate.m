@@ -329,6 +329,16 @@
       return;
     }
 
+  /* The Preferences tile stays first; nothing goes before it. */
+  if ([(DockItem *)[_items objectAtIndex:fromIndex] isFixed])
+    {
+      return;
+    }
+  if (toIndex == 0 && [_items count] > 0
+      && [(DockItem *)[_items objectAtIndex:0] isFixed])
+    {
+      toIndex = 1;
+    }
   if (fromIndex < pinnedCount && toIndex > pinnedCount)
     {
       toIndex = pinnedCount;
@@ -379,6 +389,10 @@
     }
 
   item = [_items objectAtIndex:index];
+  if ([item isFixed])
+    {
+      return;
+    }
   /* A kept app that runs, dragged out of the Dock, is no longer kept:
    * it stays with the running apps until it quits. */
   if ([item kind] == DockItemApplication && [item isPinned] &&
@@ -417,6 +431,10 @@
       return NO;
     }
   item = [_items objectAtIndex:index];
+  if ([item isFixed])
+    {
+      return NO;
+    }
   /* Dragging a running kept app out stops keeping it. */
   if ([item kind] == DockItemApplication && [item isPinned])
     {
@@ -607,6 +625,12 @@
 - (void) dockViewDidActivateItem: (DockItem *)item
 {
   NSArray *minimized;
+
+  if ([item kind] == DockItemFolder)
+    {
+      [self popUpPreferencesMenuInView:_dockView];
+      return;
+    }
 
   if ([item kind] == DockItemApplication && [item state] != DockItemNotRunning &&
       [self reopenRunningApplicationAtPath:[DockItem applicationBundlePathForPath:[item path]]])

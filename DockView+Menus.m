@@ -117,6 +117,12 @@
     {
       return [self menuForMinimizedWindowItem:item];
     }
+  /* The Preferences tile's menu is its list, whichever button opens it. */
+  if ([item kind] == DockItemFolder
+      && [_delegate respondsToSelector:@selector(preferencesMenu)])
+    {
+      return [_delegate performSelector:@selector(preferencesMenu)];
+    }
   [self addWindowListForItem:item toMenu:menu];
 
   if ([_delegate respondsToSelector:

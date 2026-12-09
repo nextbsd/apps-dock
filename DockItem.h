@@ -25,7 +25,10 @@ typedef enum
     DockItemX11Window,
     /* A window minimized into the Dock (NextBSD's WindowServer); its
      * xWindow is the WindowServer window id, its icon a live preview. */
-    DockItemMinimizedWindow
+    DockItemMinimizedWindow,
+    /* A folder whose apps a click lists in a menu: the Preferences tile
+     * (nextbsd/nextbsd#852), /System/Applications/Preferences. */
+    DockItemFolder
   } DockItemKind;
 
 typedef enum
@@ -50,6 +53,7 @@ typedef enum
   unsigned long _xWindow;
   BOOL _pinned;
   BOOL _gapBefore;
+  BOOL _fixed;
   BOOL _missing;
   BOOL _usesDockBehaviorDefaults;
   BOOL _wigglesOnLaunch;
@@ -80,6 +84,10 @@ typedef enum
 - (BOOL) isMissing;
 - (BOOL) refreshMissingState;
 - (BOOL) gapBefore;
+/* A tile NextBSD keeps where it is: it can't be removed or moved. */
+- (BOOL) isFixed;
+- (void) setFixed: (BOOL)fixed;
++ (id) folderItemWithPath: (NSString *)path title: (NSString *)title icon: (NSImage *)icon;
 - (void) setGapBefore: (BOOL)gap;
 - (BOOL) isPinned;
 - (void) setPinned: (BOOL)pinned;

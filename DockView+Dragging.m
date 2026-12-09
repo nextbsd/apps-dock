@@ -49,7 +49,8 @@
 
   if (_mouseDownItemIndex == NSNotFound ||
       _mouseDownItemIndex >= [_items count] ||
-      (dx * dx + dy * dy) < 16.0)
+      (dx * dx + dy * dy) < 16.0 ||
+      [(DockItem *)[_items objectAtIndex:_mouseDownItemIndex] isFixed])
     {
       return;
     }
