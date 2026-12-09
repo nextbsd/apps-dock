@@ -557,12 +557,36 @@ DockSoundName(const SNAudioDevice *device)
   [_outputPopup setEnabled:choosable];
 }
 
+/* The panel's layout (nextbsd/nextbsd#871), in the sizes the theme
+   draws controls at (nextbsd-theme AppearanceMetrics.h), from the top. */
+#define SXMargin 24.0        /* METRICS_CONTENT_SIDE_MARGIN */
+#define SXTopMargin 15.0     /* METRICS_CONTENT_TOP_MARGIN */
+#define SXBottomMargin 20.0  /* METRICS_CONTENT_BOTTOM_MARGIN */
+#define SXLabelGap 8.0       /* METRICS_SPACE_8 */
+#define SXStackGap 16.0      /* METRICS_SPACE_16 */
+#define SXRowHeight 22.0     /* METRICS_TEXT_INPUT_FIELD_HEIGHT */
+#define SXCheckHeight 18.0   /* METRICS_RADIO_BUTTON_SIZE */
+#define SXContentWidth 216.0
+#define SXPanelWidth (SXContentWidth + 2 * SXMargin)
+#define SXPanelHeight (SXTopMargin + SXRowHeight + SXLabelGap + SXRowHeight \
+		       + SXStackGap + SXCheckHeight + SXStackGap \
+		       + SXRowHeight + SXBottomMargin)
+
+static NSRect
+SXRect(CGFloat top, CGFloat height)
+{
+  return NSMakeRect(SXMargin, SXPanelHeight - top - height,
+		    SXContentWidth, height);
+}
+
 - (void) makePanel
 {
   NSView *content;
   NSTextField *label;
+  CGFloat top = SXTopMargin;
 
-  _panel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, 240, 118)
+  _panel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, SXPanelWidth,
+							   SXPanelHeight)
 				      styleMask:NSTitledWindowMask
 					     | NSClosableWindowMask
 					     | NSUtilityWindowMask
@@ -575,30 +599,33 @@ DockSoundName(const SNAudioDevice *device)
   content = [_panel contentView];
 
   label = AUTORELEASE([[NSTextField alloc]
-			initWithFrame:NSMakeRect(12, 86, 216, 18)]);
+			initWithFrame:SXRect(top, SXRowHeight)]);
   [label setStringValue:@"Output volume"];
   [label setEditable:NO];
   [label setSelectable:NO];
   [label setBezeled:NO];
   [label setDrawsBackground:NO];
   [content addSubview:label];
+  top += SXRowHeight + SXLabelGap;
 
-  _slider = [[NSSlider alloc] initWithFrame:NSMakeRect(12, 62, 216, 22)];
+  _slider = [[NSSlider alloc] initWithFrame:SXRect(top, SXRowHeight)];
   [_slider setMinValue:0.0];
   [_slider setMaxValue:100.0];
   [_slider setContinuous:YES];
   [_slider setTarget:self];
   [_slider setAction:@selector(volumeChanged:)];
   [content addSubview:_slider];
+  top += SXRowHeight + SXStackGap;
 
-  _muteButton = [[NSButton alloc] initWithFrame:NSMakeRect(12, 38, 216, 22)];
+  _muteButton = [[NSButton alloc] initWithFrame:SXRect(top, SXCheckHeight)];
   [_muteButton setButtonType:NSSwitchButton];
   [_muteButton setTitle:@"Mute"];
   [_muteButton setTarget:self];
   [_muteButton setAction:@selector(muteChanged:)];
   [content addSubview:_muteButton];
+  top += SXCheckHeight + SXStackGap;
 
-  _outputPopup = [[NSPopUpButton alloc] initWithFrame:NSMakeRect(10, 8, 220, 26)
+  _outputPopup = [[NSPopUpButton alloc] initWithFrame:SXRect(top, SXRowHeight)
 					    pullsDown:NO];
   [_outputPopup setTarget:self];
   [_outputPopup setAction:@selector(chooseOutput:)];

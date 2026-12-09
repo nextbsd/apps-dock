@@ -661,12 +661,29 @@ DockWiFiParseScan(NSData *data)
 	 notify:@selector(commandFinished:)];
 }
 
+/* The passphrase panel's layout (nextbsd/nextbsd#871), in the sizes the
+   theme draws controls at (nextbsd-theme AppearanceMetrics.h). */
+#define WFMargin 24.0        /* METRICS_CONTENT_SIDE_MARGIN */
+#define WFTopMargin 15.0     /* METRICS_CONTENT_TOP_MARGIN */
+#define WFBottomMargin 20.0  /* METRICS_CONTENT_BOTTOM_MARGIN */
+#define WFLabelGap 8.0       /* METRICS_SPACE_8 */
+#define WFGroupGap 20.0      /* METRICS_SPACE_20 */
+#define WFFieldHeight 22.0   /* METRICS_TEXT_INPUT_FIELD_HEIGHT */
+#define WFButtonHeight 20.0  /* METRICS_BUTTON_HEIGHT */
+#define WFButtonWidth 100.0  /* METRICS_BUTTON_MIN_WIDTH */
+#define WFButtonGap 12.0     /* METRICS_BUTTON_HORIZ_INTERSPACE */
+#define WFPanelWidth 320.0
+#define WFPanelHeight (WFBottomMargin + WFButtonHeight + WFGroupGap \
+		       + WFFieldHeight + WFLabelGap + WFFieldHeight \
+		       + WFTopMargin)
+
 - (void) makePasswordPanel
 {
   NSView *content;
   NSButton *button;
 
-  _passwordPanel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, 320, 120)
+  _passwordPanel = [[NSPanel alloc] initWithContentRect:NSMakeRect(0, 0, WFPanelWidth,
+								      WFPanelHeight)
 					      styleMask:NSTitledWindowMask
 						backing:NSBackingStoreBuffered
 						  defer:NO];
@@ -675,7 +692,9 @@ DockWiFiParseScan(NSData *data)
   [_passwordPanel setFloatingPanel:YES];
   content = [_passwordPanel contentView];
 
-  _passwordLabel = [[NSTextField alloc] initWithFrame:NSMakeRect(16, 82, 288, 22)];
+  _passwordLabel = [[NSTextField alloc] initWithFrame:
+    NSMakeRect(WFMargin, WFPanelHeight - WFTopMargin - WFFieldHeight,
+	       WFPanelWidth - 2 * WFMargin, WFFieldHeight)];
   [_passwordLabel setEditable:NO];
   [_passwordLabel setSelectable:NO];
   [_passwordLabel setBezeled:NO];
@@ -683,12 +702,18 @@ DockWiFiParseScan(NSData *data)
   [content addSubview:_passwordLabel];
 
   _passwordField = [[NSSecureTextField alloc]
-		     initWithFrame:NSMakeRect(16, 52, 288, 24)];
+		     initWithFrame:NSMakeRect(WFMargin,
+					   WFBottomMargin + WFButtonHeight
+					   + WFGroupGap,
+					   WFPanelWidth - 2 * WFMargin,
+					   WFFieldHeight)];
   [_passwordField setTarget:self];
   [_passwordField setAction:@selector(joinWithPassword:)];
   [content addSubview:_passwordField];
 
-  button = AUTORELEASE([[NSButton alloc] initWithFrame:NSMakeRect(224, 12, 80, 28)]);
+  button = AUTORELEASE([[NSButton alloc] initWithFrame:
+    NSMakeRect(WFPanelWidth - WFMargin - WFButtonWidth, WFBottomMargin,
+	       WFButtonWidth, WFButtonHeight)]);
   [button setTitle:@"Join"];
   [button setBezelStyle:NSRoundedBezelStyle];
   [button setKeyEquivalent:@"\r"];
@@ -696,7 +721,9 @@ DockWiFiParseScan(NSData *data)
   [button setAction:@selector(joinWithPassword:)];
   [content addSubview:button];
 
-  button = AUTORELEASE([[NSButton alloc] initWithFrame:NSMakeRect(136, 12, 80, 28)]);
+  button = AUTORELEASE([[NSButton alloc] initWithFrame:
+    NSMakeRect(WFPanelWidth - WFMargin - 2 * WFButtonWidth - WFButtonGap,
+	       WFBottomMargin, WFButtonWidth, WFButtonHeight)]);
   [button setTitle:@"Cancel"];
   [button setBezelStyle:NSRoundedBezelStyle];
   [button setKeyEquivalent:@"\e"];
