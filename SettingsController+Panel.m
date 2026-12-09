@@ -21,6 +21,57 @@
 #import "DockPreferences.h"
 #import "WSDockManager.h"
 
+/*
+ * The panel's layout (nextbsd/nextbsd#871), in the sizes the theme draws
+ * controls at (nextbsd-theme AppearanceMetrics.h). Each tab is laid out
+ * from its top, DSInset from the tab's edges.
+ */
+#define DSMargin 24.0        /* METRICS_CONTENT_SIDE_MARGIN */
+#define DSTabTop 12.0        /* METRICS_SPACE_12: a tab view and the top */
+#define DSBottomMargin 20.0  /* METRICS_CONTENT_BOTTOM_MARGIN */
+#define DSInset 16.0         /* METRICS_SPACE_16: a box's edge and content */
+#define DSLabelGap 8.0       /* METRICS_SPACE_8 */
+#define DSStackGap 16.0      /* METRICS_SPACE_16 */
+#define DSGroupGap 20.0      /* METRICS_SPACE_20 */
+#define DSButtonGap 12.0     /* METRICS_BUTTON_HORIZ_INTERSPACE */
+#define DSRowHeight 22.0     /* METRICS_TEXT_INPUT_FIELD_HEIGHT */
+#define DSButtonHeight 20.0  /* METRICS_BUTTON_HEIGHT */
+#define DSButtonWidth 100.0  /* METRICS_BUTTON_MIN_WIDTH */
+#define DSCheckHeight 18.0   /* METRICS_RADIO_BUTTON_SIZE */
+#define DSCheckSpacing 20.0  /* METRICS_RADIO_BUTTON_LINE_SPACING */
+#define DSLabelWidth 110.0
+#define DSWideLabelWidth 130.0
+#define DSControlX (DSInset + DSLabelWidth + DSLabelGap)
+#define DSWideControlX (DSInset + DSWideLabelWidth + DSLabelGap)
+/* Wide enough for Apply, Move Up and Move Down after the labels. */
+#define DSPanelWidth 526.0
+#define DSTabHeight 448.0
+#define DSPanelHeight (DSTabTop + DSTabHeight + DSGroupGap + DSButtonHeight \
+		       + DSBottomMargin)
+/* The tab's content: GSTheme takes the tabs (METRICS_TAB_HEIGHT) and a
+   border off the tab view; the views follow the top if it differs. */
+#define DSTabContentWidth (DSPanelWidth - 2 * DSMargin - 3)
+#define DSTabContentHeight (DSTabHeight - 30 - 2)
+
+/* A frame in a tab, given by its distance from the tab's top. */
+static NSRect
+DSRect(CGFloat x, CGFloat top, CGFloat width, CGFloat height)
+{
+  return NSMakeRect(x, DSTabContentHeight - top - height, width, height);
+}
+
+/* Keep a tab's controls at its top when the tab view resizes it. */
+static void
+DSPinToTop(NSView *view)
+{
+  NSUInteger i;
+
+  for (i = 0; i < [[view subviews] count]; i++)
+    {
+      [[[view subviews] objectAtIndex:i] setAutoresizingMask:NSViewMinYMargin];
+    }
+}
+
 @implementation SettingsController (Panel)
 
 - (NSTextField *) valueLabelWithFrame: (NSRect)frame
@@ -82,6 +133,8 @@
   NSColorPanel *colorPanel;
   NSArray *placements;
   NSUInteger i;
+  CGFloat top;
+  CGFloat x;
 
   if (_panel)
     {
@@ -89,7 +142,7 @@
     }
 
   _panel = [[NSPanel alloc]
-	     initWithContentRect:NSMakeRect(0, 0, 460, 516)
+	     initWithContentRect:NSMakeRect(0, 0, DSPanelWidth, DSPanelHeight)
 		       styleMask:NSTitledWindowMask | NSClosableWindowMask
 			 backing:NSBackingStoreBuffered
 			   defer:NO];
@@ -100,32 +153,40 @@
   contentView = [_panel contentView];
 
   tabView = AUTORELEASE([[NSTabView alloc]
-			  initWithFrame:NSMakeRect(12, 56, 436, 448)]);
+			  initWithFrame:NSMakeRect(DSMargin,
+						   DSPanelHeight - DSTabTop
+						   - DSTabHeight,
+						   DSPanelWidth - 2 * DSMargin,
+						   DSTabHeight)]);
   [contentView addSubview:tabView];
 
   dockView = AUTORELEASE([[NSView alloc]
-			   initWithFrame:NSMakeRect(0, 0, 420, 404)]);
+			   initWithFrame:NSMakeRect(0, 0, DSTabContentWidth,
+						    DSTabContentHeight)]);
   tabItem = AUTORELEASE([[NSTabViewItem alloc] initWithIdentifier:@"Dock"]);
   [tabItem setLabel:@"Dock"];
   [tabItem setView:dockView];
   [tabView addTabViewItem:tabItem];
 
   appearanceView = AUTORELEASE([[NSView alloc]
-				 initWithFrame:NSMakeRect(0, 0, 420, 404)]);
+				 initWithFrame:NSMakeRect(0, 0, DSTabContentWidth,
+							  DSTabContentHeight)]);
   tabItem = AUTORELEASE([[NSTabViewItem alloc] initWithIdentifier:@"Appearance"]);
   [tabItem setLabel:@"Appearance"];
   [tabItem setView:appearanceView];
   [tabView addTabViewItem:tabItem];
 
   behaviorView = AUTORELEASE([[NSView alloc]
-			       initWithFrame:NSMakeRect(0, 0, 420, 404)]);
+			       initWithFrame:NSMakeRect(0, 0, DSTabContentWidth,
+							DSTabContentHeight)]);
   tabItem = AUTORELEASE([[NSTabViewItem alloc] initWithIdentifier:@"Behavior"]);
   [tabItem setLabel:@"Behavior"];
   [tabItem setView:behaviorView];
   [tabView addTabViewItem:tabItem];
 
   applicationsView = AUTORELEASE([[NSView alloc]
-				   initWithFrame:NSMakeRect(0, 0, 420, 404)]);
+				   initWithFrame:NSMakeRect(0, 0, DSTabContentWidth,
+							    DSTabContentHeight)]);
   tabItem = AUTORELEASE([[NSTabViewItem alloc] initWithIdentifier:@"Applications"]);
   [tabItem setLabel:@"Applications"];
   [tabItem setView:applicationsView];
@@ -133,12 +194,15 @@
 
   [self addExtrasTabToTabView:tabView];
 
+  /* Dock. */
+  top = DSInset;
   label = [self labelWithTitle:@"Placement"
-			 frame:NSMakeRect(18, 264, 110, 20)];
+			 frame:DSRect(DSInset, top, DSLabelWidth, DSRowHeight)];
   [dockView addSubview:label];
 
   _placementPopup =
-    [[NSPopUpButton alloc] initWithFrame:NSMakeRect(132, 260, 170, 26)
+    [[NSPopUpButton alloc] initWithFrame:DSRect(DSControlX, top, 170,
+						DSRowHeight)
 			       pullsDown:NO];
   if ([WSDockManager isWindowServerSession])
     {
@@ -172,21 +236,19 @@
   [_placementPopup setTarget:self];
   [_placementPopup setAction:@selector(placementChanged:)];
   [dockView addSubview:_placementPopup];
-
-  [_placementPopup setFrame:NSMakeRect(132, 260, 170, 26)];
+  top += DSRowHeight + DSStackGap;
 
   /* Where the Dock sits along that edge, its position on screen, on
-   * WindowServer only (X11's placements say it themselves): the edge
-   * moves up a row to make room. */
+   * WindowServer only (X11's placements say it themselves). */
   if ([WSDockManager isWindowServerSession])
     {
-      [label setFrame:NSMakeRect(18, 304, 110, 20)];
-      [_placementPopup setFrame:NSMakeRect(132, 300, 170, 26)];
       label = [self labelWithTitle:@"Alignment"
-			     frame:NSMakeRect(18, 264, 110, 20)];
+			     frame:DSRect(DSInset, top, DSLabelWidth,
+					  DSRowHeight)];
       [dockView addSubview:label];
       _alignmentPopup =
-	[[NSPopUpButton alloc] initWithFrame:NSMakeRect(132, 260, 170, 26)
+	[[NSPopUpButton alloc] initWithFrame:DSRect(DSControlX, top, 170,
+						    DSRowHeight)
 				   pullsDown:NO];
       [_alignmentPopup addItemWithTitle:@"Centered"];
       [[_alignmentPopup itemAtIndex:0] setTag:DockAlignmentCenter];
@@ -195,15 +257,17 @@
       [_alignmentPopup setTarget:self];
       [_alignmentPopup setAction:@selector(alignmentChanged:)];
       [dockView addSubview:_alignmentPopup];
+      top += DSRowHeight + DSStackGap;
     }
 
+  /* A label beside radio buttons: the first one centred on the label. */
   label = [self labelWithTitle:@"Icon Cells"
-			 frame:NSMakeRect(18, 218, 110, 20)];
+			 frame:DSRect(DSInset, top, DSLabelWidth, DSRowHeight)];
   [dockView addSubview:label];
 
   _cellSize64Button =
     [self buttonWithTitle:@"64 x 64"
-		    frame:NSMakeRect(132, 216, 160, 24)
+		    frame:DSRect(DSControlX, top + 2, 160, DSCheckHeight)
 	       buttonType:NSRadioButton
 		   action:@selector(dockCellSizeChanged:)];
   [_cellSize64Button setTag:SettingsDockCellSizeMode64];
@@ -211,19 +275,21 @@
 
   _currentCellSizeButton =
     [self buttonWithTitle:[_delegate settingsControllerCurrentDockCellSizeTitle:self]
-		    frame:NSMakeRect(132, 192, 160, 24)
+		    frame:DSRect(DSControlX, top + 2 + DSCheckSpacing, 160,
+				 DSCheckHeight)
 	       buttonType:NSRadioButton
 		   action:@selector(dockCellSizeChanged:)];
   [_currentCellSizeButton setTag:SettingsDockCellSizeModeCurrent];
   [dockView addSubview:_currentCellSizeButton];
+  top += 2 + DSCheckSpacing + DSCheckHeight + DSStackGap;
 
   label = [self labelWithTitle:@"State Dots"
-			 frame:NSMakeRect(18, 144, 110, 20)];
+			 frame:DSRect(DSInset, top, DSLabelWidth, DSRowHeight)];
   [dockView addSubview:label];
 
   _runningDotButton =
     [self buttonWithTitle:@"Dot when running"
-		    frame:NSMakeRect(132, 142, 170, 24)
+		    frame:DSRect(DSControlX, top + 2, 170, DSCheckHeight)
 	       buttonType:NSRadioButton
 		   action:@selector(runningIndicatorModeChanged:)];
   [_runningDotButton setTag:DockRunningIndicatorModeRunningDot];
@@ -231,18 +297,20 @@
 
   _notRunningDotsButton =
     [self buttonWithTitle:@"Dots when stopped"
-		    frame:NSMakeRect(132, 118, 170, 24)
+		    frame:DSRect(DSControlX, top + 2 + DSCheckSpacing, 170,
+				 DSCheckHeight)
 	       buttonType:NSRadioButton
 		   action:@selector(runningIndicatorModeChanged:)];
   [_notRunningDotsButton setTag:DockRunningIndicatorModeNotRunningDots];
   [dockView addSubview:_notRunningDotsButton];
+  top += 2 + DSCheckSpacing + DSCheckHeight + DSStackGap;
 
   label = [self labelWithTitle:@"Size"
-			 frame:NSMakeRect(18, 72, 110, 20)];
+			 frame:DSRect(DSInset, top, DSLabelWidth, DSRowHeight)];
   [dockView addSubview:label];
 
   _dockScaleSlider =
-    [[NSSlider alloc] initWithFrame:NSMakeRect(132, 68, 220, 24)];
+    [[NSSlider alloc] initWithFrame:DSRect(DSControlX, top, 220, DSRowHeight)];
   [_dockScaleSlider setMinValue:0.5];
   [_dockScaleSlider setMaxValue:1.5];
   [_dockScaleSlider setContinuous:YES];
@@ -250,36 +318,44 @@
   [_dockScaleSlider setAction:@selector(dockScaleChanged:)];
   [dockView addSubview:_dockScaleSlider];
   _dockScaleValueLabel =
-    [self valueLabelWithFrame:NSMakeRect(360, 70, 54, 20)];
+    [self valueLabelWithFrame:DSRect(DSControlX + 220 + DSLabelGap, top, 54,
+				     DSRowHeight)];
   [dockView addSubview:_dockScaleValueLabel];
+  top += DSRowHeight + DSGroupGap;
 
   _allowsGapsButton =
     [self buttonWithTitle:@"Allow gaps (NeXT style)"
-                    frame:NSMakeRect(18, 24, 300, 24)
+                    frame:DSRect(DSInset, top, 300, DSCheckHeight)
                buttonType:NSSwitchButton action:@selector(allowsGapsChanged:)];
   [dockView addSubview:_allowsGapsButton];
+  DSPinToTop(dockView);
 
+  /* Appearance. */
+  top = DSInset;
   label = [self labelWithTitle:@"Color"
-			 frame:NSMakeRect(18, 264, 110, 20)];
+			 frame:DSRect(DSInset, top + 5, DSLabelWidth,
+				      DSRowHeight)];
   [appearanceView addSubview:label];
 
   _backgroundColorWell =
-    [[NSColorWell alloc] initWithFrame:NSMakeRect(132, 258, 58, 32)];
+    [[NSColorWell alloc] initWithFrame:DSRect(DSWideControlX, top, 58, 32)];
   [_backgroundColorWell setTarget:self];
   [_backgroundColorWell setAction:@selector(backgroundColorChanged:)];
   [appearanceView addSubview:_backgroundColorWell];
   colorPanel = [NSColorPanel sharedColorPanel];
   [colorPanel setShowsAlpha:NO];
   [colorPanel setContinuous:YES];
+  top += 32 + DSStackGap;
 
   _transparencyLabel =
     [self labelWithTitle:@"Transparency"
-		   frame:NSMakeRect(18, 222, 130, 20)];
+		   frame:DSRect(DSInset, top, DSWideLabelWidth, DSRowHeight)];
   RETAIN(_transparencyLabel);
   [appearanceView addSubview:_transparencyLabel];
 
   _transparencySlider =
-    [[NSSlider alloc] initWithFrame:NSMakeRect(150, 218, 220, 24)];
+    [[NSSlider alloc] initWithFrame:DSRect(DSWideControlX, top, 220,
+					   DSRowHeight)];
   [_transparencySlider setMinValue:0.0];
   [_transparencySlider setMaxValue:1.0];
   [_transparencySlider setContinuous:YES];
@@ -287,38 +363,44 @@
   [_transparencySlider setAction:@selector(transparencyChanged:)];
   [appearanceView addSubview:_transparencySlider];
   _transparencyValueLabel =
-    [self valueLabelWithFrame:NSMakeRect(378, 220, 54, 20)];
+    [self valueLabelWithFrame:DSRect(DSWideControlX + 220 + DSLabelGap, top,
+				     54, DSRowHeight)];
   [appearanceView addSubview:_transparencyValueLabel];
+  top += DSRowHeight + DSGroupGap;
 
   _useCellTileButton =
     [self buttonWithTitle:@"Use common_Tile"
-		    frame:NSMakeRect(18, 174, 170, 24)
+		    frame:DSRect(DSInset, top, 170, DSCheckHeight)
 	       buttonType:NSSwitchButton
 		   action:@selector(useCellTileChanged:)];
   [appearanceView addSubview:_useCellTileButton];
+  top += DSCheckSpacing;
 
   _showBorderButton =
     [self buttonWithTitle:@"Show Border"
-		    frame:NSMakeRect(18, 148, 140, 24)
+		    frame:DSRect(DSInset, top, 140, DSCheckHeight)
 	       buttonType:NSSwitchButton
 		   action:@selector(showBorderChanged:)];
   [appearanceView addSubview:_showBorderButton];
+  top += DSCheckHeight + DSGroupGap;
 
   _magnifyHoveredIconsButton =
     [self buttonWithTitle:@"Magnify Icons"
-		    frame:NSMakeRect(18, 106, 160, 24)
+		    frame:DSRect(DSInset, top, 160, DSCheckHeight)
 	       buttonType:NSSwitchButton
 		   action:@selector(magnifyHoveredIconsChanged:)];
   [appearanceView addSubview:_magnifyHoveredIconsButton];
+  top += DSCheckHeight + DSStackGap;
 
   _hoverIconScaleLabel =
     [self labelWithTitle:@"Hover Size"
-		   frame:NSMakeRect(18, 72, 130, 20)];
+		   frame:DSRect(DSInset, top, DSWideLabelWidth, DSRowHeight)];
   RETAIN(_hoverIconScaleLabel);
   [appearanceView addSubview:_hoverIconScaleLabel];
 
   _hoverIconScaleSlider =
-    [[NSSlider alloc] initWithFrame:NSMakeRect(150, 68, 220, 24)];
+    [[NSSlider alloc] initWithFrame:DSRect(DSWideControlX, top, 220,
+					   DSRowHeight)];
   [_hoverIconScaleSlider setMinValue:1.0];
   [_hoverIconScaleSlider setMaxValue:1.5];
   [_hoverIconScaleSlider setContinuous:YES];
@@ -326,14 +408,18 @@
   [_hoverIconScaleSlider setAction:@selector(hoverIconScaleChanged:)];
   [appearanceView addSubview:_hoverIconScaleSlider];
   _hoverIconScaleValueLabel =
-    [self valueLabelWithFrame:NSMakeRect(378, 70, 54, 20)];
+    [self valueLabelWithFrame:DSRect(DSWideControlX + 220 + DSLabelGap, top,
+				     54, DSRowHeight)];
   [appearanceView addSubview:_hoverIconScaleValueLabel];
+  top += DSRowHeight + DSGroupGap;
 
   label = [self labelWithTitle:@"App Name Delay"
-                         frame:NSMakeRect(18, 30, 130, 20)];
+                         frame:DSRect(DSInset, top, DSWideLabelWidth,
+				      DSRowHeight)];
   [appearanceView addSubview:label];
   _tooltipDelaySlider =
-    [[NSSlider alloc] initWithFrame:NSMakeRect(150, 28, 190, 24)];
+    [[NSSlider alloc] initWithFrame:DSRect(DSWideControlX, top, 190,
+					   DSRowHeight)];
   [_tooltipDelaySlider setMinValue:0.0];
   [_tooltipDelaySlider setMaxValue:2.0];
   [_tooltipDelaySlider setContinuous:YES];
@@ -341,211 +427,246 @@
   [_tooltipDelaySlider setAction:@selector(tooltipDelayChanged:)];
   [appearanceView addSubview:_tooltipDelaySlider];
   _tooltipDelayValueLabel =
-    [self valueLabelWithFrame:NSMakeRect(346, 30, 66, 20)];
+    [self valueLabelWithFrame:DSRect(DSWideControlX + 190 + DSLabelGap, top,
+				     66, DSRowHeight)];
   [appearanceView addSubview:_tooltipDelayValueLabel];
+  DSPinToTop(appearanceView);
 
+  /* Behavior: the three bounces together, then one switch to a group. */
+  top = DSInset;
   _wiggleOnLaunchButton =
     [self buttonWithTitle:@"Bounce On Launch"
-		    frame:NSMakeRect(18, 264, 180, 24)
+		    frame:DSRect(DSInset, top, 180, DSCheckHeight)
 	       buttonType:NSSwitchButton
 		   action:@selector(wiggleOnLaunchChanged:)];
   [behaviorView addSubview:_wiggleOnLaunchButton];
+  top += DSCheckSpacing;
 
   _wiggleOnActivationButton =
     [self buttonWithTitle:@"Bounce On Activate"
-		    frame:NSMakeRect(18, 238, 180, 24)
+		    frame:DSRect(DSInset, top, 180, DSCheckHeight)
 	       buttonType:NSSwitchButton
 		   action:@selector(wiggleOnActivationChanged:)];
   [behaviorView addSubview:_wiggleOnActivationButton];
+  top += DSCheckSpacing;
 
   _wiggleOnAttentionRequestButton =
     [self buttonWithTitle:@"Bounce On Attention"
-		    frame:NSMakeRect(18, 212, 200, 24)
+		    frame:DSRect(DSInset, top, 200, DSCheckHeight)
 	       buttonType:NSSwitchButton
 		   action:@selector(wiggleOnAttentionRequestChanged:)];
   [behaviorView addSubview:_wiggleOnAttentionRequestButton];
+  top += DSCheckHeight + DSGroupGap;
 
   _playSoundOnRemoveButton =
     [self buttonWithTitle:@"Sound On Remove"
-		    frame:NSMakeRect(18, 174, 200, 24)
+		    frame:DSRect(DSInset, top, 200, DSCheckHeight)
 	       buttonType:NSSwitchButton
 		   action:@selector(playSoundOnRemoveChanged:)];
   [behaviorView addSubview:_playSoundOnRemoveButton];
+  top += DSCheckHeight + DSGroupGap;
 
   _singleClickLaunchButton =
     [self buttonWithTitle:@"Single Click To Launch"
-		    frame:NSMakeRect(18, 136, 220, 24)
+		    frame:DSRect(DSInset, top, 220, DSCheckHeight)
 	       buttonType:NSSwitchButton
 		   action:@selector(singleClickLaunchChanged:)];
   [behaviorView addSubview:_singleClickLaunchButton];
+  top += DSCheckHeight + DSGroupGap;
 
   _hideMiniwindowsButton =
     [self buttonWithTitle:@"Hide Miniwindows"
-		    frame:NSMakeRect(18, 98, 220, 24)
+		    frame:DSRect(DSInset, top, 220, DSCheckHeight)
 	       buttonType:NSSwitchButton
 		   action:@selector(hideMiniwindowsChanged:)];
   [behaviorView addSubview:_hideMiniwindowsButton];
+  top += DSCheckHeight + DSGroupGap;
 
   _keepMissingApplicationsButton =
     [self buttonWithTitle:@"Keep placeholders for missing applications"
-                    frame:NSMakeRect(18, 60, 390, 24)
+                    frame:DSRect(DSInset, top, 390, DSCheckHeight)
                buttonType:NSSwitchButton
                    action:@selector(keepMissingApplicationsChanged:)];
   [behaviorView addSubview:_keepMissingApplicationsButton];
+  top += DSCheckHeight + DSGroupGap;
 
   _useIconManagerButton =
     [self buttonWithTitle:@"Use icon manager for all applications"
-                    frame:NSMakeRect(18, 22, 390, 24)
-               buttonType:NSSwitchButton
+                    frame:DSRect(DSInset, top, 390, DSCheckHeight)
+                   buttonType:NSSwitchButton
                    action:@selector(useIconManagerChanged:)];
   [_useIconManagerButton setToolTip:
     @"Global default; application overrides take priority. Restart applications after changing this setting."];
   [behaviorView addSubview:_useIconManagerButton];
+  DSPinToTop(behaviorView);
 
+  /* Applications. */
+  top = DSInset;
   label = [self labelWithTitle:@"App"
-			 frame:NSMakeRect(18, 296, 110, 20)];
+			 frame:DSRect(DSInset, top, DSLabelWidth, DSRowHeight)];
   [applicationsView addSubview:label];
 
   _applicationPopup =
-    [[NSPopUpButton alloc] initWithFrame:NSMakeRect(132, 292, 280, 26)
+    [[NSPopUpButton alloc] initWithFrame:DSRect(DSControlX, top, 280,
+						DSRowHeight)
 			       pullsDown:NO];
   [_applicationPopup setTarget:self];
   [_applicationPopup setAction:@selector(applicationSelectionChanged:)];
   [applicationsView addSubview:_applicationPopup];
+  top += DSRowHeight + DSStackGap;
 
   label = [self labelWithTitle:@"Path"
-			 frame:NSMakeRect(18, 254, 110, 20)];
+			 frame:DSRect(DSInset, top, DSLabelWidth, DSRowHeight)];
   [applicationsView addSubview:label];
 
   _applicationPathField =
-    [[NSTextField alloc] initWithFrame:NSMakeRect(132, 252, 280, 24)];
+    [[NSTextField alloc] initWithFrame:DSRect(DSControlX, top, 280,
+					      DSRowHeight)];
   [_applicationPathField setEditable:NO];
   [_applicationPathField setSelectable:YES];
   [_applicationPathField setBordered:NO];
   [_applicationPathField setBezeled:NO];
   [_applicationPathField setDrawsBackground:NO];
   [applicationsView addSubview:_applicationPathField];
+  top += DSRowHeight + DSStackGap;
 
   label = [self labelWithTitle:@"Arguments"
-			 frame:NSMakeRect(18, 222, 110, 20)];
+			 frame:DSRect(DSInset, top, DSLabelWidth, DSRowHeight)];
   [applicationsView addSubview:label];
 
   _applicationArgumentsField =
-    [[NSTextField alloc] initWithFrame:NSMakeRect(132, 220, 280, 24)];
+    [[NSTextField alloc] initWithFrame:DSRect(DSControlX, top, 280,
+					      DSRowHeight)];
   [_applicationArgumentsField setTarget:self];
   [_applicationArgumentsField setAction:@selector(applyApplicationArguments:)];
   [applicationsView addSubview:_applicationArgumentsField];
+  top += DSRowHeight + DSStackGap;
 
+  x = DSControlX;
   _applyApplicationButton =
     [self buttonWithTitle:@"Apply"
-		    frame:NSMakeRect(132, 184, 72, 28)
+		    frame:DSRect(x, top, DSButtonWidth, DSButtonHeight)
 	       buttonType:NSMomentaryPushInButton
 		   action:@selector(applyApplicationArguments:)];
   [_applyApplicationButton setBezelStyle:NSRoundedBezelStyle];
   [applicationsView addSubview:_applyApplicationButton];
-
-  _openAtLoginButton =
-    [self buttonWithTitle:@"Open At Login"
-		    frame:NSMakeRect(132, 144, 160, 24)
-	       buttonType:NSSwitchButton
-		   action:@selector(openAtLoginChanged:)];
-  [applicationsView addSubview:_openAtLoginButton];
-
-  label = [self labelWithTitle:@"App Behavior"
-			 frame:NSMakeRect(18, 82, 110, 20)];
-  [applicationsView addSubview:label];
-
-  _useDockBehaviorDefaultsButton =
-    [self buttonWithTitle:@"Use Dock Defaults"
-		    frame:NSMakeRect(132, 80, 180, 24)
-	       buttonType:NSSwitchButton
-		   action:@selector(useDockBehaviorDefaultsChanged:)];
-  [applicationsView addSubview:_useDockBehaviorDefaultsButton];
-
-  _applicationWiggleOnLaunchButton =
-    [self buttonWithTitle:@"Bounce On Launch"
-		    frame:NSMakeRect(132, 58, 180, 24)
-	       buttonType:NSSwitchButton
-		   action:@selector(applicationWiggleOnLaunchChanged:)];
-  [applicationsView addSubview:_applicationWiggleOnLaunchButton];
-
-  _applicationWiggleOnActivationButton =
-    [self buttonWithTitle:@"Bounce On Activate"
-		    frame:NSMakeRect(132, 36, 180, 24)
-	       buttonType:NSSwitchButton
-		   action:@selector(applicationWiggleOnActivationChanged:)];
-  [applicationsView addSubview:_applicationWiggleOnActivationButton];
-
-  _applicationWiggleOnAttentionRequestButton =
-    [self buttonWithTitle:@"Bounce On Attention"
-		    frame:NSMakeRect(132, 14, 190, 24)
-	       buttonType:NSSwitchButton
-		   action:@selector(applicationWiggleOnAttentionRequestChanged:)];
-  [applicationsView addSubview:_applicationWiggleOnAttentionRequestButton];
+  x += DSButtonWidth + DSButtonGap;
 
   _moveApplicationUpButton =
     [self buttonWithTitle:@"Move Up"
-		    frame:NSMakeRect(212, 184, 84, 28)
+		    frame:DSRect(x, top, DSButtonWidth, DSButtonHeight)
 	       buttonType:NSMomentaryPushInButton
 		   action:@selector(moveApplicationUp:)];
   [_moveApplicationUpButton setBezelStyle:NSRoundedBezelStyle];
   [applicationsView addSubview:_moveApplicationUpButton];
+  x += DSButtonWidth + DSButtonGap;
 
   _moveApplicationDownButton =
     [self buttonWithTitle:@"Move Down"
-		    frame:NSMakeRect(304, 184, 96, 28)
+		    frame:DSRect(x, top, DSButtonWidth, DSButtonHeight)
 	       buttonType:NSMomentaryPushInButton
 		   action:@selector(moveApplicationDown:)];
   [_moveApplicationDownButton setBezelStyle:NSRoundedBezelStyle];
   [applicationsView addSubview:_moveApplicationDownButton];
+  top += DSButtonHeight + DSStackGap;
 
-  _gapBeforeButton =
-    [self buttonWithTitle:@"Gap before app"
-                    frame:NSMakeRect(216, 104, 196, 24)
-               buttonType:NSSwitchButton action:@selector(gapBeforeChanged:)];
-  [_gapBeforeButton setToolTip:@"Leave an empty slot before this pinned app. Enable Allow gaps in Dock settings."];
-  [applicationsView addSubview:_gapBeforeButton];
+  _openAtLoginButton =
+    [self buttonWithTitle:@"Open At Login"
+		    frame:DSRect(DSControlX, top, 160, DSCheckHeight)
+	       buttonType:NSSwitchButton
+		   action:@selector(openAtLoginChanged:)];
+  [applicationsView addSubview:_openAtLoginButton];
+  top += DSCheckHeight + DSStackGap;
 
+  /* Delete, and Empty Recycler or Gap before app in one place: the
+     Recycler has the one, an app the other. */
+  x = DSControlX;
   _deleteApplicationButton =
     [self buttonWithTitle:@"Delete"
-		    frame:NSMakeRect(132, 102, 72, 28)
+		    frame:DSRect(x, top, DSButtonWidth, DSButtonHeight)
 	       buttonType:NSMomentaryPushInButton
 		   action:@selector(deleteApplication:)];
   [_deleteApplicationButton setBezelStyle:NSRoundedBezelStyle];
   [applicationsView addSubview:_deleteApplicationButton];
+  x += DSButtonWidth + DSButtonGap;
+
+  _gapBeforeButton =
+    [self buttonWithTitle:@"Gap before app"
+                    frame:DSRect(x, top + 1, 196, DSCheckHeight)
+               buttonType:NSSwitchButton action:@selector(gapBeforeChanged:)];
+  [_gapBeforeButton setToolTip:@"Leave an empty slot before this pinned app. Enable Allow gaps in Dock settings."];
+  [applicationsView addSubview:_gapBeforeButton];
 
   _emptyRecyclerButton =
     [self buttonWithTitle:@"Empty Recycler"
-		    frame:NSMakeRect(212, 102, 120, 28)
+		    frame:DSRect(x, top, 120, DSButtonHeight)
 	       buttonType:NSMomentaryPushInButton
 		   action:@selector(emptyRecycler:)];
   [_emptyRecyclerButton setBezelStyle:NSRoundedBezelStyle];
   [applicationsView addSubview:_emptyRecyclerButton];
+  top += DSButtonHeight + DSGroupGap;
 
-  /* Leave room below the existing application controls for icon management. */
-  for (i = 0; i < [[applicationsView subviews] count]; i++)
-    {
-      NSView *view = [[applicationsView subviews] objectAtIndex:i];
-      NSPoint origin = [view frame].origin;
-      origin.y += 64;
-      [view setFrameOrigin:origin];
-    }
+  label = [self labelWithTitle:@"App Behavior"
+			 frame:DSRect(DSInset, top - 2, DSLabelWidth,
+				      DSRowHeight)];
+  [applicationsView addSubview:label];
+
+  _useDockBehaviorDefaultsButton =
+    [self buttonWithTitle:@"Use Dock Defaults"
+		    frame:DSRect(DSControlX, top, 180, DSCheckHeight)
+	       buttonType:NSSwitchButton
+		   action:@selector(useDockBehaviorDefaultsChanged:)];
+  [applicationsView addSubview:_useDockBehaviorDefaultsButton];
+  top += DSCheckSpacing;
+
+  _applicationWiggleOnLaunchButton =
+    [self buttonWithTitle:@"Bounce On Launch"
+		    frame:DSRect(DSControlX, top, 180, DSCheckHeight)
+	       buttonType:NSSwitchButton
+		   action:@selector(applicationWiggleOnLaunchChanged:)];
+  [applicationsView addSubview:_applicationWiggleOnLaunchButton];
+  top += DSCheckSpacing;
+
+  _applicationWiggleOnActivationButton =
+    [self buttonWithTitle:@"Bounce On Activate"
+		    frame:DSRect(DSControlX, top, 180, DSCheckHeight)
+	       buttonType:NSSwitchButton
+		   action:@selector(applicationWiggleOnActivationChanged:)];
+  [applicationsView addSubview:_applicationWiggleOnActivationButton];
+  top += DSCheckSpacing;
+
+  _applicationWiggleOnAttentionRequestButton =
+    [self buttonWithTitle:@"Bounce On Attention"
+		    frame:DSRect(DSControlX, top, 190, DSCheckHeight)
+	       buttonType:NSSwitchButton
+		   action:@selector(applicationWiggleOnAttentionRequestChanged:)];
+  [applicationsView addSubview:_applicationWiggleOnAttentionRequestButton];
+  top += DSCheckHeight + DSGroupGap;
+
   label = [self labelWithTitle:@"Icon manager"
-                       frame:NSMakeRect(18, 38, 110, 20)];
+                       frame:DSRect(DSInset, top, DSLabelWidth, DSRowHeight)];
   [applicationsView addSubview:label];
   _applicationIconManagerPopup = [[NSPopUpButton alloc]
-    initWithFrame:NSMakeRect(132, 34, 280, 26) pullsDown:NO];
+    initWithFrame:DSRect(DSControlX, top, 280, DSRowHeight) pullsDown:NO];
   [_applicationIconManagerPopup addItemsWithTitles:
     [NSArray arrayWithObjects:@"Use global setting", @"On", @"Off", nil]];
   [_applicationIconManagerPopup setTarget:self];
   [_applicationIconManagerPopup setAction:@selector(applicationIconManagerChanged:)];
   [applicationsView addSubview:_applicationIconManagerPopup];
+  top += DSRowHeight + DSLabelGap;
   label = [self labelWithTitle:@"Restart the application to apply icon manager changes."
-                       frame:NSMakeRect(18, 6, 394, 20)];
+                       frame:DSRect(DSInset, top,
+				    DSTabContentWidth - 2 * DSInset,
+				    DSRowHeight)];
   [applicationsView addSubview:label];
+  DSPinToTop(applicationsView);
 
+  /* Close: the default place for a window's button. */
   closeButton = [self buttonWithTitle:@"Close"
-				frame:NSMakeRect(360, 16, 72, 28)
+				frame:NSMakeRect(DSPanelWidth - DSMargin
+						 - DSButtonWidth,
+						 DSBottomMargin,
+						 DSButtonWidth, DSButtonHeight)
 			   buttonType:NSMomentaryPushInButton
 			       action:@selector(closePanel:)];
   [closeButton setBezelStyle:NSRoundedBezelStyle];
@@ -567,21 +688,25 @@
   NSTabViewItem *tabItem;
   NSTextField *label;
   NSUInteger i;
+  CGFloat top;
 
   if (![extras count])
     {
       return;
     }
   extrasView = AUTORELEASE([[NSView alloc]
-			     initWithFrame:NSMakeRect(0, 0, 420, 404)]);
+			     initWithFrame:NSMakeRect(0, 0, DSTabContentWidth,
+						      DSTabContentHeight)]);
   tabItem = AUTORELEASE([[NSTabViewItem alloc] initWithIdentifier:@"Extras"]);
   [tabItem setLabel:@"Extras"];
   [tabItem setView:extrasView];
   [tabView addTabViewItem:tabItem];
 
+  top = DSInset;
   label = [self labelWithTitle:@"Show in the Dock"
-			 frame:NSMakeRect(18, 360, 380, 20)];
+			 frame:DSRect(DSInset, top, 380, DSRowHeight)];
   [extrasView addSubview:label];
+  top += DSRowHeight + DSLabelGap;
   _extraButtons = [NSMutableArray new];
   _extraIdentifiers = [NSMutableArray new];
   for (i = 0; i < [extras count]; i++)
@@ -589,7 +714,8 @@
       NSDictionary *extra = [extras objectAtIndex:i];
       NSButton *button =
 	[self buttonWithTitle:[extra objectForKey:@"name"]
-			frame:NSMakeRect(32, 330 - 26.0 * i, 360, 24)
+			frame:DSRect(DSInset + DSInset, top, 360,
+				     DSCheckHeight)
 		   buttonType:NSSwitchButton
 		       action:@selector(extraShownChanged:)];
 
@@ -598,14 +724,17 @@
       [_extraButtons addObject:button];
       [_extraIdentifiers addObject:[extra objectForKey:@"identifier"]];
       RELEASE(button);
+      top += (i + 1 < [extras count]) ? DSCheckSpacing : DSCheckHeight;
     }
+  top += DSStackGap;
   label = [self labelWithTitle:
 		  @"Drag an extra in the Dock to move it. An extra with "
 		@"nothing to show (no WLAN, battery or sound) has no tile."
-			 frame:NSMakeRect(18, 300 - 26.0 * [extras count],
-					  390, 40)];
+			 frame:DSRect(DSInset, top,
+				      DSTabContentWidth - 2 * DSInset, 40)];
   [label setFont:[NSFont systemFontOfSize:[NSFont smallSystemFontSize]]];
   [extrasView addSubview:label];
+  DSPinToTop(extrasView);
 }
 
 
