@@ -43,6 +43,9 @@
 #define DockWiFiTool @"/usr/sbin/wlan"
 #define DockWiFiMaxInterfaces 4
 #define DockWiFiRescanAge 20.0
+/* wlan connect -w exit statuses (wlan(8), nextbsd/nextbsd#888). */
+#define DockWiFiJoinRefused 2
+#define DockWiFiJoinNotFound 3
 
 @interface DockWiFiExtra : NSObject <DockExtra>
 {
@@ -63,6 +66,9 @@
   NSSecureTextField *_passwordField;
   NSTextField *_passwordLabel;
   NSString *_joiningSSID;
+  /* The join wlan is waiting on, and whether a passphrase was typed. */
+  NSString *_waitingSSID;
+  BOOL _waitingTyped;
 }
 - (void) readState;
 - (void) runWlan: (NSArray *)arguments
@@ -235,6 +241,7 @@ DockWiFiParseScan(NSData *data)
   DESTROY(_passwordField);
   DESTROY(_passwordLabel);
   DESTROY(_joiningSSID);
+  DESTROY(_waitingSSID);
   DESTROY(_scanTask);
   DESTROY(_scanDate);
   DESTROY(_networks);
@@ -548,7 +555,7 @@ DockWiFiParseScan(NSData *data)
 {
   NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"WLAN"]);
   NSString *current = [self connected] || (_haveState && _state.ssid[0])
-    ? [NSString stringWithUTF8String:_state.ssid] : nil;
+    ? [NSString stringWithUTF8String:_state.ssid] : _waitingSSID;
   NSMenuItem *item;
   NSUInteger i;
 
@@ -653,12 +660,86 @@ DockWiFiParseScan(NSData *data)
     {
       return;
     }
-  /* wlan connect <ssid> [passphrase] [interface]; an empty passphrase
-   * joins an open network. */
-  [self runWlan:[NSArray arrayWithObjects:@"connect", ssid,
+  ASSIGN(_waitingSSID, ssid);
+  _waitingTyped = passphrase != nil;
+  /* wlan connect -w <ssid> [passphrase] [interface] waits for the outcome
+   * (nextbsd/nextbsd#888). No passphrase joins an open network, or a
+   * remembered one with what was saved. */
+  [self runWlan:[NSArray arrayWithObjects:@"connect", @"-w", ssid,
 			 passphrase ? passphrase : @"", [self interfaceName],
 			 nil]
-	 notify:@selector(commandFinished:)];
+	 notify:@selector(joinFinished:)];
+}
+
+- (void) askPassphraseFor: (NSString *)ssid message: (NSString *)message
+{
+  if (!_passwordPanel)
+    {
+      [self makePasswordPanel];
+    }
+  ASSIGN(_joiningSSID, ssid);
+  [_passwordLabel setStringValue:message];
+  [_passwordField setStringValue:@""];
+  [_passwordPanel setFrame:[_host dockExtra:self
+			    panelFrameForSize:[_passwordPanel frame].size]
+		   display:YES];
+  [NSApp activateIgnoringOtherApps:YES];
+  [_passwordPanel makeKeyAndOrderFront:self];
+  [_passwordPanel makeFirstResponder:_passwordField];
+}
+
+/* How the join went: a wrong passphrase asks again, as on a Mac. */
+- (void) joinFinished: (NSDictionary *)result
+{
+  int status = [[result objectForKey:@"status"] intValue];
+  NSString *ssid = AUTORELEASE(RETAIN(_waitingSSID));
+  NSString *message = AUTORELEASE([[NSString alloc]
+				    initWithData:[result objectForKey:@"error"]
+					encoding:NSUTF8StringEncoding]);
+  NSRange said = [message rangeOfString:@"': "];
+
+  DESTROY(_waitingSSID);
+  [self readState];
+  if (status == 0 || ssid == nil)
+    {
+      return;
+    }
+  if (status == DockWiFiJoinRefused
+      && [message rangeOfString:@"not remembered"].location != NSNotFound)
+    {
+      /* Secured and not saved: it needs its passphrase. */
+      [self askPassphraseFor:ssid
+		     message:[NSString stringWithFormat:
+				@"The passphrase for “%@”:", ssid]];
+      return;
+    }
+  if (status == DockWiFiJoinRefused
+      && [message rangeOfString:@"incorrect"].location != NSNotFound)
+    {
+      [self askPassphraseFor:ssid
+		     message:[NSString stringWithFormat:
+				_waitingTyped
+				? @"That passphrase for “%@” is incorrect. Try again:"
+				: @"The saved passphrase for “%@” is incorrect. Type it again:",
+				ssid]];
+      return;
+    }
+  /* wlan: connect: 'X': the network is not in range */
+  if (said.location != NSNotFound)
+    {
+      message = [message substringFromIndex:NSMaxRange(said)];
+    }
+  message = [message stringByTrimmingCharactersInSet:
+		       [NSCharacterSet whitespaceAndNewlineCharacterSet]];
+  if ([message length])
+    {
+      message = [[[message substringToIndex:1] uppercaseString]
+		  stringByAppendingString:[message substringFromIndex:1]];
+    }
+  NSRunAlertPanel(@"WLAN", @"Could not join “%@”. %@.", @"OK", nil, nil,
+		  ssid, [message length] ? message
+		  : (status == DockWiFiJoinNotFound
+		     ? @"The network is not in range" : @"wlan(8) failed"));
 }
 
 /* The passphrase panel's layout (nextbsd/nextbsd#871), in the sizes the
@@ -673,8 +754,10 @@ DockWiFiParseScan(NSData *data)
 #define WFButtonWidth 100.0  /* METRICS_BUTTON_MIN_WIDTH */
 #define WFButtonGap 12.0     /* METRICS_BUTTON_HORIZ_INTERSPACE */
 #define WFPanelWidth 320.0
+/* Two lines: "That passphrase for “a long name” is incorrect…" */
+#define WFLabelHeight 34.0
 #define WFPanelHeight (WFBottomMargin + WFButtonHeight + WFGroupGap \
-		       + WFFieldHeight + WFLabelGap + WFFieldHeight \
+		       + WFFieldHeight + WFLabelGap + WFLabelHeight \
 		       + WFTopMargin)
 
 - (void) makePasswordPanel
@@ -693,8 +776,9 @@ DockWiFiParseScan(NSData *data)
   content = [_passwordPanel contentView];
 
   _passwordLabel = [[NSTextField alloc] initWithFrame:
-    NSMakeRect(WFMargin, WFPanelHeight - WFTopMargin - WFFieldHeight,
-	       WFPanelWidth - 2 * WFMargin, WFFieldHeight)];
+    NSMakeRect(WFMargin, WFPanelHeight - WFTopMargin - WFLabelHeight,
+	       WFPanelWidth - 2 * WFMargin, WFLabelHeight)];
+  [[_passwordLabel cell] setWraps:YES];
   [_passwordLabel setEditable:NO];
   [_passwordLabel setSelectable:NO];
   [_passwordLabel setBezeled:NO];
@@ -735,28 +819,15 @@ DockWiFiParseScan(NSData *data)
 - (void) join: (id)sender
 {
   NSDictionary *network = [sender representedObject];
-  NSString *ssid = [network objectForKey:@"ssid"];
 
-  if ([[network objectForKey:@"security"] isEqual:@"open"])
+  if (_waitingSSID)
     {
-      [self connectTo:ssid passphrase:nil];
+      NSBeep();			/* one join at a time */
       return;
     }
-  if (!_passwordPanel)
-    {
-      [self makePasswordPanel];
-    }
-  ASSIGN(_joiningSSID, ssid);
-  [_passwordLabel setStringValue:
-		    [NSString stringWithFormat:@"The passphrase for “%@”:",
-			      ssid]];
-  [_passwordField setStringValue:@""];
-  [_passwordPanel setFrame:[_host dockExtra:self
-			    panelFrameForSize:[_passwordPanel frame].size]
-		   display:YES];
-  [NSApp activateIgnoringOtherApps:YES];
-  [_passwordPanel makeKeyAndOrderFront:self];
-  [_passwordPanel makeFirstResponder:_passwordField];
+  /* Open, or secured: a remembered network joins with what was saved,
+   * and wlan says when it needs a passphrase (joinFinished:). */
+  [self connectTo:[network objectForKey:@"ssid"] passphrase:nil];
 }
 
 - (void) joinWithPassword: (id)sender
