@@ -241,10 +241,14 @@ Bundled extras:
   state is wland's `State:/Network/Interface/<if>/AirPort` in
   SystemConfiguration, watched with SCDynamicStore notifications. The
   menu lists the networks of the last scan (scanned again when the menu
-  opens, if the list is older than 20 seconds) and joins one: open
-  networks directly, secured ones after asking for the passphrase in a
-  panel. Scanning, joining and disconnecting go through `wlan(8)`, the
-  supported way for the desktop to drive wland. WPA-Enterprise networks
+  opens, if the list is older than 20 seconds) and joins one: open and
+  remembered networks directly, other secured ones after asking for the
+  passphrase in a panel. A join waits for its outcome (`wlan connect -w`):
+  a passphrase the network rejects brings the panel back saying it is
+  incorrect, and nothing is saved until a join works; a network out of
+  range or refusing the join says so. Scanning, joining and
+  disconnecting go through `wlan(8)`, the supported way for the desktop
+  to drive wland. WPA-Enterprise networks
   are listed but joined with `wlan connect --eap`. No radio: no tile.
 
 - **Bluetooth** (`Bluetooth.dockextra`): the Bluetooth rune, dimmed while
