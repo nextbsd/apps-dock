@@ -14,6 +14,7 @@
 #import "DockMntent.h"
 #import <paths.h>
 #import <string.h>
+#include <sys/stat.h>
 
 @implementation RecyclerController
 
@@ -201,33 +202,11 @@
   return NO;
 }
 
+/* ~/.Trash, as Workspace and Software have it (nextbsd/nextbsd#899). */
 - (NSArray *) recyclerPaths
 {
-  NSMutableArray *paths = [NSMutableArray array];
-  NSString *homeTrashPath = [NSHomeDirectory()
-			      stringByAppendingPathComponent:@".Trash"];
-  NSArray *searchPaths;
-  NSUInteger i;
-
-  if ([homeTrashPath length])
-    {
-      [paths addObject:homeTrashPath];
-    }
-
-  searchPaths = NSSearchPathForDirectoriesInDomains(NSTrashDirectory,
-						    NSAllDomainsMask,
-						    YES);
-  for (i = 0; i < [searchPaths count]; i++)
-    {
-      NSString *path = [searchPaths objectAtIndex:i];
-
-      if ([path length] && ![paths containsObject:path])
-	{
-	  [paths addObject:path];
-	}
-    }
-
-  return paths;
+  return [NSArray arrayWithObject:[NSHomeDirectory()
+			      stringByAppendingPathComponent:@".Trash"]];
 }
 
 - (BOOL) directoryHasVisibleContentsAtPath: (NSString *)path
@@ -301,7 +280,8 @@
       NSString *path = [paths objectAtIndex:i];
       if ([fileManager createDirectoryAtPath:path
 		 withIntermediateDirectories:YES
-				  attributes:nil
+				  attributes:[NSDictionary dictionaryWithObject:
+		[NSNumber numberWithShort:0700] forKey:NSFilePosixPermissions]
 				       error:NULL])
 	{
 	  return path;
@@ -382,6 +362,33 @@
   return NO;
 }
 
+/* Let the user write to path and every folder in it, where it's theirs. */
+- (void) makeWritable: (NSString *)path
+{
+  NSDirectoryEnumerator *e;
+  NSString *item;
+  struct stat st;
+
+  if (lstat([path fileSystemRepresentation], &st) != 0
+      || !S_ISDIR(st.st_mode))
+    {
+      return;
+    }
+  chmod([path fileSystemRepresentation], st.st_mode | 0700);
+  e = [[NSFileManager defaultManager] enumeratorAtPath:path];
+  while ((item = [e nextObject]) != nil)
+    {
+      const char *p = [[path stringByAppendingPathComponent:item]
+			fileSystemRepresentation];
+
+      if (lstat(p, &st) == 0 && S_ISDIR(st.st_mode)
+	  && (st.st_mode & 0700) != 0700)
+	{
+	  chmod(p, st.st_mode | 0700);
+	}
+    }
+}
+
 - (void) emptyRecyclerPath: (NSString *)path
 {
   NSFileManager *fileManager = [NSFileManager defaultManager];
@@ -401,7 +408,12 @@
 	}
 
       entryPath = [path stringByAppendingPathComponent:entry];
-      [fileManager removeFileAtPath:entryPath handler:nil];
+      if (![fileManager removeFileAtPath:entryPath handler:nil])
+	{
+	  /* A folder that can't be written to keeps what is in it. */
+	  [self makeWritable:entryPath];
+	  [fileManager removeFileAtPath:entryPath handler:nil];
+	}
     }
 }
 
