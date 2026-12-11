@@ -175,6 +175,14 @@
   [self updateRecyclerState];
   [_dockView startRecyclerWiggle];
   [self refreshDock];
+  if ([self recyclerHasContents])
+    {
+      NSRunAlertPanel(@"Empty Recycler",
+		      @"Some items in the Recycler couldn't be removed. "
+		      @"They may belong to another user.",
+		      @"OK", nil, nil);
+      return;
+    }
   [[NSSound soundNamed:@"Glass"] play];
 }
 
