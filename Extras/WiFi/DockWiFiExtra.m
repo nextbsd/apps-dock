@@ -64,6 +64,7 @@
   NSTask *_scanTask;
   NSPanel *_passwordPanel;
   NSSecureTextField *_passwordField;
+  NSButton *_showPassword;	/* "Show password" (#956) */
   NSTextField *_passwordLabel;
   NSString *_joiningSSID;
   /* The join wlan is waiting on, and whether a passphrase was typed. */
@@ -187,6 +188,46 @@ DockWiFiParseScan(NSData *data)
   return networks;
 }
 
+/* Show a password field's text, or hide it again (#956): the field keeps
+   its text, its look and, while it's being typed in, the caret at the end.
+   A secure cell edits in a text view of its own, not the window's field
+   editor, so keep the text (validateEditing), take that editor down
+   (abortEditing), swap the cell, and start editing again. */
+static void
+SetPasswordShown (NSTextField *field, BOOL shown)
+{
+  NSTextFieldCell *old = [field cell], *cell;
+  BOOL editing = [field currentEditor] != nil;
+  NSString *s;
+
+  if (shown == ![old isKindOfClass:[NSSecureTextFieldCell class]])
+    return;
+  if (editing)
+    {
+      [field validateEditing];
+      [field abortEditing];
+    }
+  s = [field stringValue];
+  cell = shown ? [[NSTextFieldCell alloc] initTextCell:s]
+               : [[NSSecureTextFieldCell alloc] initTextCell:s];
+  [cell setEditable:[old isEditable]];
+  [cell setSelectable:[old isSelectable]];
+  [cell setBezeled:[old isBezeled]];
+  [cell setBordered:[old isBordered]];
+  [cell setDrawsBackground:[old drawsBackground]];
+  [cell setScrollable:[old isScrollable]];
+  [cell setFont:[old font]];
+  [cell setEnabled:[old isEnabled]];
+  [cell setAlignment:[old alignment]];
+  [cell setTarget:[old target]];
+  [cell setAction:[old action]];
+  [field setCell:cell];
+  RELEASE (cell);
+  [field setNeedsDisplay:YES];
+  if (editing && [[field window] makeFirstResponder:field])
+    [[field currentEditor] setSelectedRange:NSMakeRange ([s length], 0)];
+}
+
 @implementation DockWiFiExtra
 
 - (id) initWithDockHost: (id <DockExtraHost>)host
@@ -239,6 +280,7 @@ DockWiFiParseScan(NSData *data)
   [_passwordPanel close];
   DESTROY(_passwordPanel);
   DESTROY(_passwordField);
+  DESTROY(_showPassword);
   DESTROY(_passwordLabel);
   DESTROY(_joiningSSID);
   DESTROY(_waitingSSID);
@@ -680,6 +722,9 @@ DockWiFiParseScan(NSData *data)
   ASSIGN(_joiningSSID, ssid);
   [_passwordLabel setStringValue:message];
   [_passwordField setStringValue:@""];
+  /* Hidden again each time the panel opens. */
+  [_showPassword setState:NSOffState];
+  SetPasswordShown(_passwordField, NO);
   [_passwordPanel setFrame:[_host dockExtra:self
 			    panelFrameForSize:[_passwordPanel frame].size]
 		   display:YES];
@@ -756,7 +801,9 @@ DockWiFiParseScan(NSData *data)
 #define WFPanelWidth 320.0
 /* Two lines: "That passphrase for “a long name” is incorrect…" */
 #define WFLabelHeight 34.0
+#define WFSwitchHeight 18.0  /* METRICS_RADIO_BUTTON_SIZE */
 #define WFPanelHeight (WFBottomMargin + WFButtonHeight + WFGroupGap \
+		       + WFSwitchHeight + WFLabelGap \
 		       + WFFieldHeight + WFLabelGap + WFLabelHeight \
 		       + WFTopMargin)
 
@@ -788,12 +835,23 @@ DockWiFiParseScan(NSData *data)
   _passwordField = [[NSSecureTextField alloc]
 		     initWithFrame:NSMakeRect(WFMargin,
 					   WFBottomMargin + WFButtonHeight
-					   + WFGroupGap,
+					   + WFGroupGap + WFSwitchHeight
+					   + WFLabelGap,
 					   WFPanelWidth - 2 * WFMargin,
 					   WFFieldHeight)];
   [_passwordField setTarget:self];
   [_passwordField setAction:@selector(joinWithPassword:)];
   [content addSubview:_passwordField];
+
+  _showPassword = [[NSButton alloc] initWithFrame:
+    NSMakeRect(WFMargin, WFBottomMargin + WFButtonHeight + WFGroupGap,
+	       WFPanelWidth - 2 * WFMargin, WFSwitchHeight)];
+  [_showPassword setButtonType:NSSwitchButton];
+  [_showPassword setTitle:@"Show password"];
+  [_showPassword setState:NSOffState];
+  [_showPassword setTarget:self];
+  [_showPassword setAction:@selector(showPassword:)];
+  [content addSubview:_showPassword];
 
   button = AUTORELEASE([[NSButton alloc] initWithFrame:
     NSMakeRect(WFPanelWidth - WFMargin - WFButtonWidth, WFBottomMargin,
@@ -843,6 +901,11 @@ DockWiFiParseScan(NSData *data)
   [self connectTo:_joiningSSID passphrase:passphrase];
   [_passwordField setStringValue:@""];
   DESTROY(_joiningSSID);
+}
+
+- (void) showPassword: (id)sender
+{
+  SetPasswordShown(_passwordField, [sender state] == NSOnState);
 }
 
 - (void) cancelPassword: (id)sender
