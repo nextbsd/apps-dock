@@ -705,6 +705,8 @@ static BOOL DockOverlayIsTile(NSWindow *window)
   NSMutableArray *state = [NSMutableArray array];
   NSNull *empty = [NSNull null];
   [state addObject:[NSNumber numberWithDouble:_cellSize]];
+  /* The light taskbar draws the running dash and the extras darker. */
+  [state addObject:[NSNumber numberWithBool:DockExtraOnLightTaskbar()]];
   if (kind == 0 || kind == 3)
     {
       [state addObject:[NSNumber numberWithBool:_usesCellBackgroundTile]];
@@ -856,6 +858,7 @@ static BOOL DockOverlayIsTile(NSWindow *window)
   return [NSArray arrayWithObjects:
     [NSNumber numberWithDouble:_cellSize],
     [NSNumber numberWithBool:_usesCellBackgroundTile],
+    [NSNumber numberWithBool:DockExtraOnLightTaskbar()],
     _cellBackgroundImage ? (id)_cellBackgroundImage : (id)[NSNull null],
     generation ? generation : [NSNumber numberWithUnsignedInteger:0],
     nil];

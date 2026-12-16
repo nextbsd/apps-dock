@@ -153,6 +153,28 @@
 @end
 
 /*
+ * The Windows style's taskbar (NBDockStyle tiling) has no plates: its tray
+ * draws the glyphs and the clock straight on the bar, as Windows 11 does,
+ * dark on the light bar of the Light appearance (nextbsd/nextbsd#959).
+ */
+static inline BOOL
+DockExtraOnTaskbar(void)
+{
+  NSDictionary *g = [[NSUserDefaults standardUserDefaults]
+		      persistentDomainForName:NSGlobalDomain];
+  return [[g objectForKey:@"NBDockStyle"] isEqual:@"tiling"];
+}
+
+static inline BOOL
+DockExtraOnLightTaskbar(void)
+{
+  NSDictionary *g = [[NSUserDefaults standardUserDefaults]
+		      persistentDomainForName:NSGlobalDomain];
+  return DockExtraOnTaskbar()
+    && [[g objectForKey:@"NBAppearance"] isEqual:@"light"];
+}
+
+/*
  * The common look: a dark rounded plate inset in the cell, with the
  * extra's glyph or text drawn on it in white. Extras that draw a plate
  * look like one family, and stay readable over any desktop.
@@ -174,6 +196,8 @@ DockExtraDrawPlate(NSRect cell)
 						       xRadius:radius
 						       yRadius:radius];
 
+  if (DockExtraOnTaskbar())
+    return;
   [[NSColor colorWithCalibratedWhite:0.13 alpha:0.86] set];
   [path fill];
   [[NSColor colorWithCalibratedWhite:1.0 alpha:0.16] set];
@@ -185,6 +209,15 @@ DockExtraDrawPlate(NSRect cell)
  * which launches the first of the settings apps named that is installed.
  * With none of them installed (or an older Dock), the menu is left as it
  * was. */
+/* Secondary text (the clock's day and date): softer than the glyphs. */
+static inline NSColor *
+DockExtraSoftColor(void)
+{
+  if (DockExtraOnLightTaskbar())
+    return [NSColor colorWithCalibratedWhite:0.0 alpha:0.62];
+  return [NSColor colorWithCalibratedWhite:1.0 alpha:0.72];
+}
+
 static inline void
 DockExtraAddSettingsItem(NSMenu *menu, id host, NSString *title,
 			 NSArray *applications)
@@ -211,6 +244,8 @@ DockExtraAddSettingsItem(NSMenu *menu, id host, NSString *title,
 static inline NSColor *
 DockExtraForegroundColor(BOOL dimmed)
 {
+  if (DockExtraOnLightTaskbar())
+    return [NSColor colorWithCalibratedWhite:0.0 alpha:dimmed ? 0.38 : 0.88];
   return [NSColor colorWithCalibratedWhite:1.0 alpha:dimmed ? 0.38 : 0.95];
 }
 
