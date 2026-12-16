@@ -100,6 +100,7 @@
 - (void) removeStatusItems;
 /* Draw the extra's status item again. */
 - (void) updateStatusItemForExtra: (id)extra;
+- (void) redrawStatusItems;
 /* Where a panel of this size goes for an extra in the menu bar: below
  * the bar, at its right end. */
 - (NSRect) menuBarPanelFrameForSize: (NSSize)size;

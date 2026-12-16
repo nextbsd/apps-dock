@@ -278,6 +278,17 @@ monochromeTileImages(id extra, CGFloat height, NSArray *colors)
   [_statusItems removeAllObjects];
 }
 
+/* The appearance changed (Light, Dark): every glyph again, in the bar's
+   new text colours. They were drawn once, in the colours of the moment. */
+- (void) redrawStatusItems
+{
+  NSEnumerator *e = [[self shownExtras] objectEnumerator];
+  id extra;
+
+  while ((extra = [e nextObject]) != nil)
+    [self updateStatusItemForExtra:extra];
+}
+
 - (void) updateStatusItemForExtra: (id)extra
 {
   NSString *identifier = [[self recordForExtra:extra]

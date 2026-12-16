@@ -41,6 +41,11 @@
     }
   _extrasController = [[DockExtrasController alloc] initWithDelegate:self];
   [_extrasController setShowsExtrasInMenuBar:[self dockExtrasGoInMenuBar]];
+  /* After the theme has taken a new appearance (its own observer of the
+     same notification; this runs a turn later): the menu bar's glyphs
+     follow it (nextbsd/nextbsd#963). */
+  if ([_extrasController showsExtrasInMenuBar])
+    [_extrasController redrawStatusItems];
   [_extrasController loadExtras];
 
   /* The settings apps' "Show ... in Dock" checkboxes ask the Dock to
