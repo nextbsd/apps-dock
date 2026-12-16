@@ -71,8 +71,23 @@
 static NSColor *
 statusItemColor(BOOL highlighted)
 {
-  NSColor *color = highlighted ? [NSColor selectedMenuItemTextColor]
-    : [NSColor controlTextColor];
+  NSDictionary *global = [[NSUserDefaults standardUserDefaults]
+			   persistentDomainForName:NSGlobalDomain];
+  NSColor *color;
+
+  /* Not highlighted: the bar's text colour for the appearance in the
+     user's defaults, not the theme's controlTextColor of the moment. A
+     switch from Welcome or Preferences can reach the Dock before its
+     theme has taken the new appearance, and the glyphs were then drawn
+     white on the Light bar (nextbsd/nextbsd#966). */
+  if (!highlighted)
+    {
+      BOOL light = [[global objectForKey:@"NBAppearance"] isEqual:@"light"];
+
+      return [NSColor colorWithCalibratedWhite:light ? 0.0 : 1.0
+					 alpha:light ? 0.85 : 0.95];
+    }
+  color = [NSColor selectedMenuItemTextColor];
 
   color = [color colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
   return color ? color : [NSColor whiteColor];
