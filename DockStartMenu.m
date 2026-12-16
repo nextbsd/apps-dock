@@ -592,13 +592,18 @@ StartAskLoginWindow(const char *what)
       BOOL pinned = [_owner isPinned:[_pinFor objectForKey:@"path"]];
       NSRect r = NSMakeRect(MIN(_pinAt.x, StartWidth - 196), _pinAt.y, 180, 30);
 
-      if (NSMaxY(r) > StartHeight - 8)
-	r.origin.y = StartHeight - 8 - 30;
+      if (NSMaxY(r) + 32 > StartHeight - 8)
+	r.origin.y = StartHeight - 8 - 62;
       [self addItem:[NSDictionary dictionaryWithObjectsAndKeys:
 	  pinned ? @"unpin" : @"pin", @"kind",
 	  pinned ? @"Unpin from Start" : @"Pin to Start", @"title",
-	  [NSNumber numberWithInt:1], @"box", nil]
+	  [NSNumber numberWithInt:2], @"box", nil]
 	       rect:r];
+      /* As on Windows 11: an app in Start can go on the taskbar too. */
+      [self addItem:[NSDictionary dictionaryWithObjectsAndKeys:
+	  @"taskbar", @"kind", @"Pin to taskbar", @"title",
+	  [NSNumber numberWithInt:0], @"box", nil]
+	       rect:NSOffsetRect(r, 0, 32)];
     }
   [self setNeedsDisplay:YES];
 }
@@ -649,6 +654,18 @@ StartAskLoginWindow(const char *what)
 
       AUTORELEASE(RETAIN(path));
       DESTROY(_pinFor);
+      if ([kind isEqual:@"taskbar"] && path != nil)
+	{
+	  /* The same request Workspace's File > Add to Dock makes. */
+	  [[NSDistributedNotificationCenter defaultCenter]
+	    postNotificationName:@"org.nextbsd.Dock.KeepApplications"
+			  object:nil
+			userInfo:[NSDictionary dictionaryWithObject:
+					[NSArray arrayWithObject:path]
+							   forKey:@"paths"]];
+	  [self reload];
+	  return;
+	}
       if (chosen)
 	[_owner setApplication:path pinned:[kind isEqual:@"pin"]];
       else
@@ -814,7 +831,7 @@ StartAskLoginWindow(const char *what)
 	}
       if ([kind isEqual:@"logout"] || [kind isEqual:@"restart"]
 	  || [kind isEqual:@"shutdown"] || [kind isEqual:@"pin"]
-	  || [kind isEqual:@"unpin"])
+	  || [kind isEqual:@"unpin"] || [kind isEqual:@"taskbar"])
 	{
 	  int rows = [[item objectForKey:@"box"] intValue];
 

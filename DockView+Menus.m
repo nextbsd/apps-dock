@@ -134,11 +134,14 @@
    * kept apps; Remove from Dock takes it out of them (a running app
    * then stays with the running apps until it quits). The one that
    * already applies does nothing. */
-  menuItem = [self menuItemWithTitle:@"Keep in Dock"
+  /* On a taskbar (the Windows style) they're Windows' words. */
+  menuItem = [self menuItemWithTitle:(_taskbar ? @"Pin to taskbar"
+				      : @"Keep in Dock")
 			      action:@selector(keepItemInDock:)
 				item:item];
   [menu addItem:menuItem];
-  menuItem = [self menuItemWithTitle:@"Remove from Dock"
+  menuItem = [self menuItemWithTitle:(_taskbar ? @"Unpin from taskbar"
+				      : @"Remove from Dock")
 			      action:@selector(removeItemFromDock:)
 				item:item];
   [menu addItem:menuItem];
