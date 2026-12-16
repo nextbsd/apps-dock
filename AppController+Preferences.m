@@ -56,6 +56,14 @@
 	[self updateDockStyle];
       return;
     }
+  /* Light or Dark: the taskbar and its tray draw again in the new look
+     (nextbsd/nextbsd#959); the icons' render state includes it. */
+  if ([key isEqual:@"NBAppearance"])
+    {
+      [[NSUserDefaults standardUserDefaults] synchronize];
+      [_dockView setNeedsDisplay:YES];
+      return;
+    }
   if (![key isEqual:DockPositionDefaultsKey]
       && ![key isEqual:DockWindowModeDefaultsKey]
       && ![key isEqual:DockModeSettingsKey])

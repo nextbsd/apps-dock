@@ -386,7 +386,7 @@ DockClockDrawCentered(NSString *text, NSFont *font, NSColor *color,
   CGFloat side = NSWidth(plate);
   CGFloat width = side * 0.88;
   NSColor *white = DockExtraForegroundColor(NO);
-  NSColor *soft = [NSColor colorWithCalibratedWhite:1.0 alpha:0.72];
+  NSColor *soft = DockExtraSoftColor();
   NSFont *timeFont = DockClockFittedFont(time, YES, floor(side * 0.32), width);
 
   if (!showsDate)

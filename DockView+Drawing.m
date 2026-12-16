@@ -282,7 +282,9 @@
       NSRect line = NSMakeRect(floor(NSMidX(cell) - w / 2.0),
                                NSMinY(cell) + 1.0 * scale, w, h);
 
-      [[NSColor colorWithCalibratedWhite:0.78 alpha:0.95] set];
+      [(DockExtraOnLightTaskbar()
+	? [NSColor colorWithCalibratedWhite:0.45 alpha:0.95]
+	: [NSColor colorWithCalibratedWhite:0.78 alpha:0.95]) set];
       [[NSBezierPath bezierPathWithRoundedRect:line
                                        xRadius:h / 2.0
                                        yRadius:h / 2.0] fill];
@@ -661,6 +663,17 @@
         ? NSMakeRect(0, NSMaxY(bounds) - 1.0, NSWidth(bounds), 1.0)
         : NSMakeRect(0, 0, NSWidth(bounds), 1.0);
 
+      if (DockExtraOnLightTaskbar())
+	{
+	  /* Light: Windows 11's light taskbar, #f3f3f3 a little see-through,
+	     a hairline where it meets the desktop (nextbsd/nextbsd#959). */
+	  [[NSColor colorWithCalibratedRed:0xf3 / 255.0 green:0xf3 / 255.0
+				      blue:0xf3 / 255.0 alpha:0.92] set];
+	  NSRectFill(bounds);
+	  [[NSColor colorWithCalibratedWhite:0.0 alpha:0.12] set];
+	  NSRectFillUsingOperation(line, NSCompositeSourceOver);
+	  return;
+	}
       [[_backgroundColor colorWithAlphaComponent:
          [_backgroundColor alphaComponent] * alpha] set];
       NSRectFill(bounds);
