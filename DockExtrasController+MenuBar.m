@@ -68,29 +68,40 @@
 
 /* The bar's text colour, as libs-gui's menu items draw their titles,
  * or with the item highlighted (its menu open). */
+/* The appearance a desktop-settings notification brought ("light",
+   "dark"), or nil before one has: this process may not read back what
+   another saved in NSGlobalDomain yet (nextbsd/nextbsd#966). */
+static NSString *statusAppearance = nil;
+
 static NSColor *
 statusItemColor(BOOL highlighted)
 {
   NSDictionary *global = [[NSUserDefaults standardUserDefaults]
 			   persistentDomainForName:NSGlobalDomain];
+  NSString *appearance = statusAppearance != nil ? statusAppearance
+    : [global objectForKey:@"NBAppearance"];
   NSColor *color;
 
   /* Not highlighted: the bar's text colour for the appearance in the
      user's defaults, not the theme's controlTextColor of the moment. A
      switch from Welcome or Preferences can reach the Dock before its
      theme has taken the new appearance, and the glyphs were then drawn
-     white on the Light bar (nextbsd/nextbsd#966). */
+     white on the Light bar (nextbsd/nextbsd#966). It's made as an RGB
+     colour: the glyph code reads it with -getRed:green:blue:alpha:, which
+     raises on a grey colour and left every glyph blank (#966). */
   if (!highlighted)
     {
-      BOOL light = [[global objectForKey:@"NBAppearance"] isEqual:@"light"];
+      BOOL light = [appearance isEqual:@"light"];
+      CGFloat v = light ? 0.0 : 1.0;
 
-      return [NSColor colorWithCalibratedWhite:light ? 0.0 : 1.0
-					 alpha:light ? 0.85 : 0.95];
+      return [NSColor colorWithCalibratedRed:v green:v blue:v
+				       alpha:light ? 0.85 : 0.95];
     }
   color = [NSColor selectedMenuItemTextColor];
 
   color = [color colorUsingColorSpaceName:NSCalibratedRGBColorSpace];
-  return color ? color : [NSColor whiteColor];
+  return color ? color
+    : [NSColor colorWithCalibratedRed:1.0 green:1.0 blue:1.0 alpha:1.0];
 }
 
 /* How much of the bar's height a glyph takes, as on macOS. */
@@ -295,13 +306,26 @@ monochromeTileImages(id extra, CGFloat height, NSArray *colors)
 
 /* The appearance changed (Light, Dark): every glyph again, in the bar's
    new text colours. They were drawn once, in the colours of the moment. */
+- (void) redrawStatusItemsForAppearance: (NSString *)appearance
+{
+  ASSIGN(statusAppearance, appearance);
+  [self redrawStatusItems];
+}
+
 - (void) redrawStatusItems
 {
-  NSEnumerator *e = [[self shownExtras] objectEnumerator];
-  id extra;
+  NSUInteger i;
 
-  while ((extra = [e nextObject]) != nil)
-    [self updateStatusItemForExtra:extra];
+  /* Every extra that has a status item. -shownExtras is the Dock's own
+     list, empty while the extras are in the menu bar, so this did nothing
+     there (nextbsd/nextbsd#966). */
+  for (i = 0; i < [_records count]; i++)
+    {
+      id extra = [[_records objectAtIndex:i] objectForKey:@"instance"];
+
+      if (extra != nil)
+	[self updateStatusItemForExtra:extra];
+    }
 }
 
 - (void) updateStatusItemForExtra: (id)extra

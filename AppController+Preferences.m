@@ -60,8 +60,15 @@
      (nextbsd/nextbsd#959); the icons' render state includes it. */
   if ([key isEqual:@"NBAppearance"])
     {
+      id value = [info objectForKey:@"value"];
+
       [[NSUserDefaults standardUserDefaults] synchronize];
       [_dockView setNeedsDisplay:YES];
+      /* The menu bar's glyphs too, in the appearance the notification
+	 brought (nextbsd/nextbsd#966). */
+      if ([_extrasController showsExtrasInMenuBar])
+	[_extrasController redrawStatusItemsForAppearance:
+	  [value isKindOfClass:[NSString class]] ? value : nil];
       return;
     }
   if (![key isEqual:DockPositionDefaultsKey]
