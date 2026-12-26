@@ -34,6 +34,8 @@
  * It lived in apps-settings (Keyboard/InputMenu) as KBInputMenuExtra.
  */
 
+#define DOCK_EXTRA_CLASS @"DockInputExtra"
+#import "../Common/DockExtraLocalize.h"
 #import <AppKit/AppKit.h>
 #import <GNUstepBase/GNUstep.h>
 #import "DockExtra.h"
@@ -177,15 +179,15 @@ DockInputShortName(NSString *layout, NSString *variant)
 
   if (source == nil)
     {
-      return @"Input";
+      return DockExtraString(@"Input");
     }
-  return [NSString stringWithFormat:@"Input: %@",
+  return [NSString stringWithFormat:DockExtraString(@"Input: %@"),
 		   [source objectForKey:@"Name"]];
 }
 
 - (NSMenu *) menuForEvent: (NSEvent *)event
 {
-  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Input"]);
+  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:DockExtraString(@"Input")]);
   NSUInteger i;
 
   [self reload];
@@ -211,8 +213,8 @@ DockInputShortName(NSString *layout, NSString *variant)
       [item setTag:(NSInteger)i];
       [item setState:((int)i == _active ? NSOnState : NSOffState)];
     }
-  DockExtraAddSettingsItem(menu, _host, @"Open Keyboard Settings…",
-			   [NSArray arrayWithObject:@"Keyboard"]);
+  DockExtraAddSettingsItem(menu, _host, DockExtraString(@"Open Keyboard Settings…"),
+			   [NSArray arrayWithObject:DockExtraString(@"Keyboard")]);
   return menu;
 }
 

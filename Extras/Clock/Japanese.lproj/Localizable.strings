@@ -1,0 +1,50 @@
+/* Extras/Clock/DockClockCalendar.m:62 */
+"Calendar" = "カレンダー";
+
+/* Extras/Clock/DockClockCalendar.m:250 */
+"Su" = "日";
+
+/* Extras/Clock/DockClockCalendar.m:250 */
+"Mo" = "月";
+
+/* Extras/Clock/DockClockCalendar.m:250 */
+"Tu" = "火";
+
+/* Extras/Clock/DockClockCalendar.m:250 */
+"We" = "水";
+
+/* Extras/Clock/DockClockCalendar.m:251 */
+"Th" = "木";
+
+/* Extras/Clock/DockClockCalendar.m:251 */
+"Fr" = "金";
+
+/* Extras/Clock/DockClockCalendar.m:251 */
+"Sa" = "土";
+
+/* Extras/Clock/DockClockExtra.m:593 */
+"Clock" = "時計";
+
+/* Extras/Clock/DockClockExtra.m:597 */
+"Show Calendar" = "カレンダーを表示";
+
+/* Extras/Clock/DockClockExtra.m:600 */
+"Digital" = "デジタル";
+
+/* Extras/Clock/DockClockExtra.m:602 */
+"Analog" = "アナログ";
+
+/* Extras/Clock/DockClockExtra.m:605 */
+"24-Hour Clock" = "24 時間表示";
+
+/* Extras/Clock/DockClockExtra.m:607 */
+"Show Seconds" = "秒を表示";
+
+/* Extras/Clock/DockClockExtra.m:609 */
+"Show Date" = "日付を表示";
+
+/* Extras/Clock/DockClockExtra.m:612 */
+"Open Date & Time Settings…" = "日付と時刻の設定を開く...";
+
+/* Extras/Clock/DockClockExtra.m:613 */
+"Date & Time" = "日付と時刻";

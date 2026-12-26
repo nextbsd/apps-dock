@@ -1,0 +1,74 @@
+/* Extras/Bluetooth/DockBluetoothExtra.m:84 */
+"bluetoothd isn't answering." = "bluetoothd isn't answering.";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:86 */
+"Bluetooth is off." = "Bluetooth is off.";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:88 */
+"The device isn't connected." = "The device isn't connected.";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:90 */
+"bluetoothd said %d." = "bluetoothd said %d.";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:406, Extras/Bluetooth/DockBluetoothExtra.m:439 */
+"Bluetooth: Off" = "Bluetooth: Off";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:412 */
+"Bluetooth: connected to %@%@" = "Bluetooth: connected to %@%@";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:415 */
+" (battery low)" = " (battery low)";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:419 */
+"Bluetooth: %lu devices connected" = "Bluetooth: %lu devices connected";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:422, Extras/Bluetooth/DockBluetoothExtra.m:439 */
+"Bluetooth: On" = "Bluetooth: On";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:433, Extras/Bluetooth/DockBluetoothExtra.m:493, Extras/Bluetooth/DockBluetoothExtra.m:503 */
+"Bluetooth" = "Bluetooth";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:441 */
+"Turn Bluetooth Off" = "Turn Bluetooth Off";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:441 */
+"Turn Bluetooth On" = "Turn Bluetooth On";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:449 */
+"Devices" = "Devices";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:449 */
+"No paired devices" = "No paired devices";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:461 */
+"  (connecting…)" = "  (connecting…)";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:465 */
+"  (pairing…)" = "  (pairing…)";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:471 */
+" — %d%%, battery low" = " — %d%%, battery low";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:487 */
+"Choose to disconnect" = "Choose to disconnect";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:487 */
+"Choose to connect" = "Choose to connect";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:492 */
+"Open Bluetooth Settings…" = "Open Bluetooth Settings…";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:504 */
+"Couldn't %@. %@" = "Couldn't %@. %@";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:513 */
+"turn Bluetooth off" = "turn Bluetooth off";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:513 */
+"turn Bluetooth on" = "turn Bluetooth on";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:525 */
+"disconnect “%@”" = "disconnect “%@”";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:531 */
+"connect to “%@”" = "connect to “%@”";

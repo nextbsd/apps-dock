@@ -1,0 +1,353 @@
+/* AppController+Applications.m:124, AppController+Applications.m:132, DockStartMenu.m:371 */
+"Preferences" = "環境設定";
+
+/* AppController+Applications.m:164 */
+"Open Preferences Folder" = "環境設定フォルダを開く";
+
+/* AppController+Launching.m:83 */
+"Application Missing" = "アプリケーションが見つかりません";
+
+/* AppController+Launching.m:84 */
+"The application could not be found at %@. It may have been moved or removed." = "アプリケーションが %@ に見つかりません。移動または削除された可能性があります。";
+
+/* AppController+Recycler.m:100 */
+"Unable to Unmount" = "マウントを解除できません";
+
+/* AppController+Recycler.m:106 */
+"The mounted filesystem could not be unmounted." = "マウントされたファイルシステムを解除できませんでした。";
+
+/* AppController+Recycler.m:160, AppController+Recycler.m:162, AppController+Recycler.m:180, DockView+Menus.m:214, SettingsController+Panel.m:601 */
+"Empty Recycler" = "ごみ箱を空にする";
+
+/* AppController+Recycler.m:161 */
+"Are you sure you want to permanently remove the items in the Recycler?" = "ごみ箱の項目を完全に削除しますか?";
+
+/* AppController+Recycler.m:163, DockStartMenu.m:418 */
+"Cancel" = "キャンセル";
+
+/* AppController+Recycler.m:181 */
+"Some items in the Recycler couldn't be removed. They may belong to another user." = "ごみ箱の一部の項目を削除できませんでした。ほかのユーザの項目かもしれません。";
+
+/* DockStartMenu.m:163 */
+"Search apps, files and settings" = "アプリ、ファイル、設定を検索";
+
+/* DockStartMenu.m:366 */
+"File Viewer" = "ファイルビューア";
+
+/* DockStartMenu.m:422 */
+"The login window didn’t answer, so nothing was done." = "ログインウインドウが応答しなかったため、何もしませんでした。";
+
+/* DockStartMenu.m:429 */
+"Log out %@?" = "%@ をログアウトしますか?";
+
+/* DockStartMenu.m:430, DockStartMenu.m:437, DockStartMenu.m:444 */
+"Your apps will quit, and any unsaved changes will be lost." = "アプリケーションは終了し、保存していない変更は失われます。";
+
+/* DockStartMenu.m:431 */
+"Log Out" = "ログアウト";
+
+/* DockStartMenu.m:436 */
+"Restart now?" = "今すぐ再起動しますか?";
+
+/* DockStartMenu.m:438 */
+"Restart" = "再起動";
+
+/* DockStartMenu.m:443 */
+"Shut down now?" = "今すぐ電源オフにしますか?";
+
+/* DockStartMenu.m:445 */
+"Shut Down" = "電源オフ";
+
+/* DockStartMenu.m:546 */
+"Back" = "戻る";
+
+/* DockStartMenu.m:560, DockStartMenu.m:785 */
+"All apps" = "すべてのアプリ";
+
+/* DockStartMenu.m:569 */
+"Power" = "電源";
+
+/* DockStartMenu.m:578 */
+"Log Out %@…" = "%@ をログアウト...";
+
+/* DockStartMenu.m:580 */
+"Restart…" = "再起動...";
+
+/* DockStartMenu.m:580 */
+"Shut Down…" = "電源オフ...";
+
+/* DockStartMenu.m:599 */
+"Unpin from Start" = "スタートから外す";
+
+/* DockStartMenu.m:599 */
+"Pin to Start" = "スタートに固定";
+
+/* DockStartMenu.m:604, DockView+Menus.m:138 */
+"Pin to taskbar" = "タスクバーに固定";
+
+/* DockStartMenu.m:782 */
+"Best matches" = "最も一致する項目";
+
+/* DockStartMenu.m:789 */
+"Pinned" = "固定済み";
+
+/* DockStartMenu.m:868 */
+"Setting" = "設定";
+
+/* DockStartMenu.m:868, SettingsController+Panel.m:505 */
+"App" = "アプリ";
+
+/* DockView+Menus.m:42 */
+"Window" = "ウインドウ";
+
+/* DockView+Menus.m:50, DockView+Menus.m:166, DockView+Menus.m:182 */
+"Restore" = "元に戻す";
+
+/* DockView+Menus.m:111 */
+"Application" = "アプリケーション";
+
+/* DockView+Menus.m:139 */
+"Keep in Dock" = "Dock に残す";
+
+/* DockView+Menus.m:143 */
+"Unpin from taskbar" = "タスクバーから外す";
+
+/* DockView+Menus.m:144 */
+"Remove from Dock" = "Dock から削除";
+
+/* DockView+Menus.m:149, SettingsController+Panel.m:574 */
+"Open At Login" = "ログイン時に開く";
+
+/* DockView+Menus.m:156 */
+"Show In File Viewer" = "ファイルビューアで表示";
+
+/* DockView+Menus.m:190 */
+"Restore All" = "すべてを元に戻す";
+
+/* DockView+Menus.m:200 */
+"Quit" = "終了";
+
+/* DockView+Menus.m:211, DockView+Tooltip.m:33 */
+"Recycler" = "ごみ箱";
+
+/* DockView+Tooltip.m:28 */
+"Workspace" = "Workspace";
+
+/* DockView+Tooltip.m:57 */
+"%@ (Missing)" = "%@ (見つかりません)";
+
+/* RecyclerController.m:134 */
+"The dropped item is no longer a mounted filesystem." = "ドロップした項目は、もうマウントされたファイルシステムではありません。";
+
+/* RecyclerController.m:144 */
+"The system mount at %@ cannot be unmounted from the Recycler." = "%@ のシステムのマウントは、ごみ箱からは解除できません。";
+
+/* RecyclerController.m:154 */
+"The GIO unmount service is not installed." = "GIO のマウント解除サービスがインストールされていません。";
+
+/* RecyclerController.m:200 */
+"GIO could not unmount %@." = "GIO は %@ のマウントを解除できませんでした。";
+
+/* SettingsController+Panel.m:149 */
+"Dock Settings" = "Dock の設定";
+
+/* SettingsController+Panel.m:167 */
+"Dock" = "Dock";
+
+/* SettingsController+Panel.m:175 */
+"Appearance" = "外観";
+
+/* SettingsController+Panel.m:183 */
+"Behavior" = "動作";
+
+/* SettingsController+Panel.m:191 */
+"Applications" = "アプリケーション";
+
+/* SettingsController+Panel.m:199 */
+"Placement" = "配置";
+
+/* SettingsController+Panel.m:212 */
+"Left" = "左";
+
+/* SettingsController+Panel.m:212 */
+"Right" = "右";
+
+/* SettingsController+Panel.m:212, SettingsController+Updates.m:121 */
+"Top" = "上";
+
+/* SettingsController+Panel.m:212 */
+"Bottom" = "下";
+
+/* SettingsController+Panel.m:223 */
+"Left Top" = "左 上";
+
+/* SettingsController+Panel.m:224 */
+"Left Center" = "左 中央";
+
+/* SettingsController+Panel.m:225 */
+"Right Top" = "右 上";
+
+/* SettingsController+Panel.m:226 */
+"Right Center" = "右 中央";
+
+/* SettingsController+Panel.m:227 */
+"Top Center" = "上 中央";
+
+/* SettingsController+Panel.m:228 */
+"Bottom Center" = "下 中央";
+
+/* SettingsController+Panel.m:245 */
+"Alignment" = "揃え";
+
+/* SettingsController+Panel.m:253 */
+"Centered" = "中央";
+
+/* SettingsController+Panel.m:255 */
+"Start of Edge" = "辺の始め";
+
+/* SettingsController+Panel.m:264 */
+"Icon Cells" = "アイコンのセル";
+
+/* SettingsController+Panel.m:286 */
+"State Dots" = "状態のドット";
+
+/* SettingsController+Panel.m:291 */
+"Dot when running" = "起動中はドットを表示";
+
+/* SettingsController+Panel.m:299 */
+"Dots when stopped" = "停止中はドットを表示";
+
+/* SettingsController+Panel.m:308 */
+"Size" = "サイズ";
+
+/* SettingsController+Panel.m:327 */
+"Allow gaps (NeXT style)" = "すき間を許す (NeXT スタイル)";
+
+/* SettingsController+Panel.m:335 */
+"Color" = "カラー";
+
+/* SettingsController+Panel.m:351 */
+"Transparency" = "透明度";
+
+/* SettingsController+Panel.m:372 */
+"Use common_Tile" = "common_Tile を使う";
+
+/* SettingsController+Panel.m:380 */
+"Show Border" = "枠を表示";
+
+/* SettingsController+Panel.m:388 */
+"Magnify Icons" = "アイコンを拡大";
+
+/* SettingsController+Panel.m:396 */
+"Hover Size" = "ポイント時のサイズ";
+
+/* SettingsController+Panel.m:416 */
+"App Name Delay" = "アプリ名を表示するまでの時間";
+
+/* SettingsController+Panel.m:438, SettingsController+Panel.m:623 */
+"Bounce On Launch" = "起動時に弾む";
+
+/* SettingsController+Panel.m:446, SettingsController+Panel.m:631 */
+"Bounce On Activate" = "アクティブにしたときに弾む";
+
+/* SettingsController+Panel.m:454, SettingsController+Panel.m:639 */
+"Bounce On Attention" = "注意を求めるときに弾む";
+
+/* SettingsController+Panel.m:462 */
+"Sound On Remove" = "削除時にサウンド";
+
+/* SettingsController+Panel.m:470 */
+"Single Click To Launch" = "シングルクリックで起動";
+
+/* SettingsController+Panel.m:478 */
+"Hide Miniwindows" = "ミニウインドウを隠す";
+
+/* SettingsController+Panel.m:486 */
+"Keep placeholders for missing applications" = "見つからないアプリケーションの場所を残す";
+
+/* SettingsController+Panel.m:494 */
+"Use icon manager for all applications" = "すべてのアプリケーションでアイコンマネージャを使う";
+
+/* SettingsController+Panel.m:499 */
+"Global default; application overrides take priority. Restart applications after changing this setting." = "全体のデフォルトです。アプリごとの設定が優先されます。変更後はアプリケーションを再起動してください。";
+
+/* SettingsController+Panel.m:518 */
+"Path" = "パス";
+
+/* SettingsController+Panel.m:533 */
+"Arguments" = "引数";
+
+/* SettingsController+Panel.m:547 */
+"Apply" = "適用";
+
+/* SettingsController+Panel.m:556 */
+"Move Up" = "上へ移動";
+
+/* SettingsController+Panel.m:565 */
+"Move Down" = "下へ移動";
+
+/* SettingsController+Panel.m:585 */
+"Delete" = "削除";
+
+/* SettingsController+Panel.m:594 */
+"Gap before app" = "アプリの前にすき間";
+
+/* SettingsController+Panel.m:597 */
+"Leave an empty slot before this pinned app. Enable Allow gaps in Dock settings." = "この固定したアプリの前に空きを作ります。Dock の設定で「すき間を許す」をオンにしてください。";
+
+/* SettingsController+Panel.m:609 */
+"App Behavior" = "アプリの動作";
+
+/* SettingsController+Panel.m:615 */
+"Use Dock Defaults" = "Dock のデフォルトを使う";
+
+/* SettingsController+Panel.m:646 */
+"Icon manager" = "アイコンマネージャ";
+
+/* SettingsController+Panel.m:652 */
+"Use global setting" = "全体の設定を使う";
+
+/* SettingsController+Panel.m:652 */
+"On" = "オン";
+
+/* SettingsController+Panel.m:652 */
+"Off" = "オフ";
+
+/* SettingsController+Panel.m:657 */
+"Restart the application to apply icon manager changes." = "アイコンマネージャの変更を適用するには、アプリケーションを再起動してください。";
+
+/* SettingsController+Panel.m:665 */
+"Close" = "閉じる";
+
+/* SettingsController+Panel.m:701 */
+"Extras" = "ステータス表示";
+
+/* SettingsController+Panel.m:706 */
+"Show in the Dock" = "Dock に表示";
+
+/* SettingsController+Panel.m:731 */
+"Drag an extra in the Dock to move it. An extra with nothing to show (no WLAN, battery or sound) has no tile." = "Dock のステータス表示はドラッグで移動できます。表示するものがないもの (WLAN、バッテリー、サウンドがない場合) はタイルを持ちません。";
+
+/* SettingsController+Updates.m:33 */
+"Transparency %ld%%" = "透明度 %ld%%";
+
+/* SettingsController+Updates.m:51 */
+"Hover Size +%ld%%" = "ポイント時のサイズ +%ld%%";
+
+/* SettingsController+Updates.m:86 */
+"%@ (nothing to show here)" = "%@ (ここでは表示するものがありません)";
+
+/* SettingsController+Updates.m:129 */
+"The Dock can't be at the top with the Mac menu bar." = "Mac のメニューバーを使うときは、Dock を上に置けません。";
+
+/* SettingsController+Updates.m:165 */
+"In the NeXT menu style the Dock runs the length of its edge." = "NeXT のメニュースタイルでは、Dock は辺の端から端まで伸びます。";
+
+/* SettingsController+Updates.m:253 */
+"%@ (Not Docked)" = "%@ (Dock にありません)";
+
+/* SettingsController+Updates.m:257 */
+"%@ (WindowMaker)" = "%@ (WindowMaker)";
+
+/* X11DockManager+Activation.m:95 */
+"Untitled Window" = "名称未設定ウインドウ";

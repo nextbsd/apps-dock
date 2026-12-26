@@ -30,7 +30,7 @@
   [_transparencyValueLabel setStringValue:
       [NSString stringWithFormat:@"%ld%%", (long)percent]];
   [_transparencyLabel setStringValue:
-      [NSString stringWithFormat:@"Transparency %ld%%", (long)percent]];
+      [NSString stringWithFormat:NSLocalizedString(@"Transparency %ld%%", nil), (long)percent]];
 }
 
 
@@ -48,7 +48,7 @@
   [_hoverIconScaleValueLabel setStringValue:
       [NSString stringWithFormat:@"+%ld%%", (long)percent]];
   [_hoverIconScaleLabel setStringValue:
-      [NSString stringWithFormat:@"Hover Size +%ld%%", (long)percent]];
+      [NSString stringWithFormat:NSLocalizedString(@"Hover Size +%ld%%", nil), (long)percent]];
 }
 
 - (void) updateDockScaleValueLabel
@@ -83,7 +83,7 @@
 	  [button setTitle:
 		    (![[extra objectForKey:@"hidden"] boolValue] &&
 		     ![[extra objectForKey:@"available"] boolValue])
-		  ? [NSString stringWithFormat:@"%@ (nothing to show here)",
+		  ? [NSString stringWithFormat:NSLocalizedString(@"%@ (nothing to show here)", nil),
 			      [extra objectForKey:@"name"]]
 		  : [extra objectForKey:@"name"]];
 	}
@@ -118,7 +118,7 @@
 	{
 	  index = [_placementPopup numberOfItems];
 	}
-      [_placementPopup insertItemWithTitle:@"Top" atIndex:index];
+      [_placementPopup insertItemWithTitle:NSLocalizedString(@"Top", nil) atIndex:index];
       [[_placementPopup itemAtIndex:index] setTag:topTag];
     }
   else if (!canBeAtTop && topIndex >= 0)
@@ -126,7 +126,7 @@
       [_placementPopup removeItemAtIndex:topIndex];
     }
   [_placementPopup setToolTip:canBeAtTop ? nil
-		   : @"The Dock can't be at the top with the Mac menu bar."];
+		   : NSLocalizedString(@"The Dock can't be at the top with the Mac menu bar.", nil)];
 }
 
 - (void) updateControls
@@ -162,7 +162,7 @@
 		     [_delegate settingsControllerDockAlignmentApplies:self]];
   [_alignmentPopup setToolTip:
 		     [_alignmentPopup isEnabled] ? nil
-		     : @"In the NeXT menu style the Dock runs the length of its edge."];
+		     : NSLocalizedString(@"In the NeXT menu style the Dock runs the length of its edge.", nil)];
 
   cellSizeMode = [_delegate settingsControllerDockCellSizeMode:self];
   [_currentCellSizeButton setTitle:
@@ -250,11 +250,11 @@
 
 	  if (![item isPinned])
 	    {
-	      title = [NSString stringWithFormat:@"%@ (Not Docked)", title];
+	      title = [NSString stringWithFormat:NSLocalizedString(@"%@ (Not Docked)", nil), title];
 	    }
 	  if ([item kind] == DockItemX11Window)
 	    {
-	      title = [NSString stringWithFormat:@"%@ (WindowMaker)", title];
+	      title = [NSString stringWithFormat:NSLocalizedString(@"%@ (WindowMaker)", nil), title];
 	    }
 
 	  [_applicationPopup addItemWithTitle:title];

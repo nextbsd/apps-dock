@@ -17,6 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#define DOCK_EXTRA_CLASS @"DockClockExtra"
+#import "../Common/DockExtraLocalize.h"
 #import "DockClockCalendar.h"
 #import <GNUstepBase/GNUstep.h>
 
@@ -57,7 +59,7 @@
       [self setBackgroundColor:[NSColor clearColor]];
       [self setHasShadow:YES];
       [self setHidesOnDeactivate:YES];
-      [self setTitle:@"Calendar"];
+      [self setTitle:DockExtraString(@"Calendar")];
       view = [[DockClockCalendarView alloc] initWithCalendar:self];
       [self setContentView:view];
       RELEASE(view);
@@ -245,8 +247,8 @@ CalendarDrawText(NSString *text, NSFont *font, NSColor *color, NSRect rect)
   NSFont *bold = [NSFont boldSystemFontOfSize:13.0];
   NSColor *white = [NSColor colorWithCalibratedWhite:1.0 alpha:0.95];
   NSColor *grey = [NSColor colorWithCalibratedWhite:1.0 alpha:0.55];
-  NSArray *days = [NSArray arrayWithObjects:@"Su", @"Mo", @"Tu", @"We",
-			   @"Th", @"Fr", @"Sa", nil];
+  NSArray *days = [NSArray arrayWithObjects:DockExtraString(@"Su"), DockExtraString(@"Mo"), DockExtraString(@"Tu"), DockExtraString(@"We"),
+			   DockExtraString(@"Th"), DockExtraString(@"Fr"), DockExtraString(@"Sa"), nil];
   CGFloat top = NSMaxY(bounds) - CalendarPad - CalendarHeader;
   NSInteger first, length, i;
 
