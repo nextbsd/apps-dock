@@ -121,7 +121,7 @@
 					    isDirectory:&isDir] || !isDir)
     return;
   [_items insertObject:[DockItem folderItemWithPath:[self preferencesFolderPath]
-					      title:@"Preferences"
+					      title:NSLocalizedString(@"Preferences", nil)
 					       icon:[self preferencesIcon]]
 	       atIndex:0];
 }
@@ -129,7 +129,7 @@
 /* The settings apps by name, each with its icon; then the folder. */
 - (NSMenu *) preferencesMenu
 {
-  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Preferences"]);
+  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Preferences", nil)]);
   NSString *folder = [self preferencesFolderPath];
   NSArray *names = [[[NSFileManager defaultManager] directoryContentsAtPath:folder]
 		     sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)];
@@ -161,7 +161,7 @@
       [menu addItem:menuItem];
     }
   [menu addItem:[NSMenuItem separatorItem]];
-  menuItem = AUTORELEASE([[NSMenuItem alloc] initWithTitle:@"Open Preferences Folder"
+  menuItem = AUTORELEASE([[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Open Preferences Folder", nil)
 						    action:@selector(openPreferencesFolder:)
 					     keyEquivalent:@""]);
   [menuItem setTarget:self];

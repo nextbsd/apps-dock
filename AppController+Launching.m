@@ -80,8 +80,8 @@
 
   if (![[NSFileManager defaultManager] fileExistsAtPath:path isDirectory:&isDir])
     {
-      NSRunAlertPanel(@"Application Missing",
-        @"The application could not be found at %@. It may have been moved or removed.",
+      NSRunAlertPanel(NSLocalizedString(@"Application Missing", nil),
+        NSLocalizedString(@"The application could not be found at %@. It may have been moved or removed.", nil),
         @"OK", nil, nil, path);
       return NO;
     }

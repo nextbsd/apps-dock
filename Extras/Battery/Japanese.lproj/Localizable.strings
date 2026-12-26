@@ -1,0 +1,50 @@
+/* Extras/Battery/DockBatteryExtra.m:378 */
+"Charged" = "充電完了";
+
+/* Extras/Battery/DockBatteryExtra.m:383 */
+"Charging, %@ until full" = "充電中、満充電まで %@";
+
+/* Extras/Battery/DockBatteryExtra.m:385 */
+"Charging" = "充電中";
+
+/* Extras/Battery/DockBatteryExtra.m:389 */
+"On power adapter, not charging" = "電源アダプタに接続、充電していません";
+
+/* Extras/Battery/DockBatteryExtra.m:392 */
+"%@ remaining" = "残り %@";
+
+/* Extras/Battery/DockBatteryExtra.m:394 */
+"Calculating time remaining" = "残り時間を計算中";
+
+/* Extras/Battery/DockBatteryExtra.m:399 */
+"Battery: %d%% (%@)%@" = "バッテリー: %1$d%% (%2$@)%3$@";
+
+/* Extras/Battery/DockBatteryExtra.m:400 */
+" [test data]" = " [テストデータ]";
+
+/* Extras/Battery/DockBatteryExtra.m:421, Extras/Battery/DockBatteryExtra.m:430 */
+"Battery" = "バッテリー";
+
+/* Extras/Battery/DockBatteryExtra.m:426 */
+"Battery: %d%%" = "バッテリー: %d%%";
+
+/* Extras/Battery/DockBatteryExtra.m:429 */
+"Power Source: %@" = "電源: %@";
+
+/* Extras/Battery/DockBatteryExtra.m:430 */
+"Power Adapter" = "電源アダプタ";
+
+/* Extras/Battery/DockBatteryExtra.m:432 */
+"Condition: %@" = "状態: %@";
+
+/* Extras/Battery/DockBatteryExtra.m:434 */
+"Normal" = "正常";
+
+/* Extras/Battery/DockBatteryExtra.m:437 */
+"Show Percentage" = "パーセントを表示";
+
+/* Extras/Battery/DockBatteryExtra.m:443 */
+"Open Energy Settings…" = "省エネルギーの設定を開く...";
+
+/* Extras/Battery/DockBatteryExtra.m:444 */
+"Energy" = "省エネルギー";

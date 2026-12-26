@@ -34,6 +34,8 @@
  * dictionary set it.
  */
 
+#define DOCK_EXTRA_CLASS @"DockBatteryExtra"
+#import "../Common/DockExtraLocalize.h"
 #import <AppKit/AppKit.h>
 #import <GNUstepBase/GNUstep.h>
 #import "DockExtra.h"
@@ -373,29 +375,29 @@ DockBatteryDuration(int minutes)
 {
   if (_info.charged || (_info.onAC && !_info.charging && _info.percent >= 99))
     {
-      return @"Charged";
+      return DockExtraString(@"Charged");
     }
   if (_info.charging)
     {
       return _info.minutesToFull >= 0
-	? [NSString stringWithFormat:@"Charging, %@ until full",
+	? [NSString stringWithFormat:DockExtraString(@"Charging, %@ until full"),
 		    DockBatteryDuration(_info.minutesToFull)]
-	: @"Charging";
+	: DockExtraString(@"Charging");
     }
   if (_info.onAC)
     {
-      return @"On power adapter, not charging";
+      return DockExtraString(@"On power adapter, not charging");
     }
   return _info.minutesToEmpty >= 0
-    ? [NSString stringWithFormat:@"%@ remaining",
+    ? [NSString stringWithFormat:DockExtraString(@"%@ remaining"),
 		DockBatteryDuration(_info.minutesToEmpty)]
-    : @"Calculating time remaining";
+    : DockExtraString(@"Calculating time remaining");
 }
 
 - (NSString *) toolTip
 {
-  return [NSString stringWithFormat:@"Battery: %d%% (%@)%@", _info.percent,
-		   [self stateString], _testData ? @" [test data]" : @""];
+  return [NSString stringWithFormat:DockExtraString(@"Battery: %d%% (%@)%@"), _info.percent,
+		   [self stateString], _testData ? DockExtraString(@" [test data]") : @""];
 }
 
 - (void) togglePercentage: (id)sender
@@ -416,30 +418,30 @@ DockBatteryDuration(int minutes)
 
 - (NSMenu *) menuForEvent: (NSEvent *)event
 {
-  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Battery"]);
+  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:DockExtraString(@"Battery")]);
   NSString *health = [NSString stringWithUTF8String:_info.health];
   NSMenuItem *item;
 
   [menu setAutoenablesItems:NO];
-  [self addInfo:[NSString stringWithFormat:@"Battery: %d%%", _info.percent]
+  [self addInfo:[NSString stringWithFormat:DockExtraString(@"Battery: %d%%"), _info.percent]
 	 toMenu:menu];
   [self addInfo:[self stateString] toMenu:menu];
-  [self addInfo:[NSString stringWithFormat:@"Power Source: %@",
-			  _info.onAC ? @"Power Adapter" : @"Battery"]
+  [self addInfo:[NSString stringWithFormat:DockExtraString(@"Power Source: %@"),
+			  _info.onAC ? DockExtraString(@"Power Adapter") : DockExtraString(@"Battery")]
 	 toMenu:menu];
-  [self addInfo:[NSString stringWithFormat:@"Condition: %@",
+  [self addInfo:[NSString stringWithFormat:DockExtraString(@"Condition: %@"),
 			  ([health length] == 0 || [health isEqual:@"Good"])
-			  ? @"Normal" : health]
+			  ? DockExtraString(@"Normal") : health]
 	 toMenu:menu];
   [menu addItem:[NSMenuItem separatorItem]];
-  item = (NSMenuItem *)[menu addItemWithTitle:@"Show Percentage"
+  item = (NSMenuItem *)[menu addItemWithTitle:DockExtraString(@"Show Percentage")
 				       action:@selector(togglePercentage:)
 				keyEquivalent:@""];
   [item setTarget:self];
   [item setState:[[NSUserDefaults standardUserDefaults]
 		   boolForKey:ShowsPercentageKey] ? NSOnState : NSOffState];
-  DockExtraAddSettingsItem(menu, _host, @"Open Energy Settings…",
-			   [NSArray arrayWithObject:@"Energy"]);
+  DockExtraAddSettingsItem(menu, _host, DockExtraString(@"Open Energy Settings…"),
+			   [NSArray arrayWithObject:DockExtraString(@"Energy")]);
   return menu;
 }
 

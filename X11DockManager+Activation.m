@@ -92,7 +92,7 @@
           [self wmStateForWindow:window state:&state] && state == IconicState)
         {
           NSString *title = [self titleForWindow:window];
-          if (![title length]) title = @"Untitled Window";
+          if (![title length]) title = NSLocalizedString(@"Untitled Window", nil);
           [windows addObject:[NSDictionary dictionaryWithObjectsAndKeys:
             [NSNumber numberWithUnsignedLong:window], @"window", title, @"title", nil]];
         }

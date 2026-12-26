@@ -1,0 +1,38 @@
+/* Extras/Sound/DockSoundExtra.m:412 */
+"No sound output" = "No sound output";
+
+/* Extras/Sound/DockSoundExtra.m:416 */
+"%@: not answering" = "%@: not answering";
+
+/* Extras/Sound/DockSoundExtra.m:419 */
+"muted (%d%%)" = "muted (%d%%)";
+
+/* Extras/Sound/DockSoundExtra.m:425 */
+"Volume: %@ (%@)" = "Volume: %@ (%@)";
+
+/* Extras/Sound/DockSoundExtra.m:428 */
+"Volume: %@" = "Volume: %@";
+
+/* Extras/Sound/DockSoundExtra.m:557 */
+"No output" = "No output";
+
+/* Extras/Sound/DockSoundExtra.m:597, Extras/Sound/DockSoundExtra.m:673, Extras/Sound/DockSoundExtra.m:723 */
+"Sound" = "Sound";
+
+/* Extras/Sound/DockSoundExtra.m:605 */
+"Output volume" = "Output volume";
+
+/* Extras/Sound/DockSoundExtra.m:624, Extras/Sound/DockSoundExtra.m:678 */
+"Mute" = "Mute";
+
+/* Extras/Sound/DockSoundExtra.m:634 */
+"The output device. Sound that's playing moves to the one you choose; a Bluetooth headset becomes the output when it connects." = "The output device. Sound that's playing moves to the one you choose; a Bluetooth headset becomes the output when it connects.";
+
+/* Extras/Sound/DockSoundExtra.m:688 */
+"Volume %d%%" = "Volume %d%%";
+
+/* Extras/Sound/DockSoundExtra.m:698, Extras/Sound/DockSoundExtra.m:718 */
+"Output" = "Output";
+
+/* Extras/Sound/DockSoundExtra.m:722 */
+"Open Sound Settings…" = "Open Sound Settings…";

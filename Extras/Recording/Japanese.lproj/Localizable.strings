@@ -1,0 +1,11 @@
+/* Extras/Recording/DockRecordingExtra.m:205 */
+"Recording the screen, %@: click to stop" = "画面を録画中、%@: クリックで停止";
+
+/* Extras/Recording/DockRecordingExtra.m:276 */
+"Recording" = "録画";
+
+/* Extras/Recording/DockRecordingExtra.m:278 */
+"Recording the screen, %@" = "画面を録画中、%@";
+
+/* Extras/Recording/DockRecordingExtra.m:283 */
+"Stop Recording" = "録画を停止";

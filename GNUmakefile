@@ -1,6 +1,8 @@
 include $(GNUSTEP_MAKEFILES)/common.make
 
 APP_NAME = Dock
+Dock_LANGUAGES = English Japanese
+Dock_LOCALIZED_RESOURCE_FILES = Localizable.strings
 
 Dock_OBJC_FILES = \
 main.m \
