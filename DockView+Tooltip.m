@@ -25,12 +25,12 @@
 {
   if (index == DockHoverTopIcon)
     {
-      return @"Workspace";
+      return NSLocalizedString(@"Workspace", nil);
     }
 
   if (index == DockHoverRecycler)
     {
-      return @"Recycler";
+      return NSLocalizedString(@"Recycler", nil);
     }
 
   if (DockHoverIsExtra(index))
@@ -54,7 +54,7 @@
       DockItem *item = [_items objectAtIndex: (NSUInteger)index];
       if ([item isMissing])
         {
-          return [NSString stringWithFormat:@"%@ (Missing)", [item title]];
+          return [NSString stringWithFormat:NSLocalizedString(@"%@ (Missing)", nil), [item title]];
         }
       return [[item title] length] ? [item title] : [[item path] lastPathComponent];
     }

@@ -97,13 +97,13 @@
 	  else
 	    {
 	      failed = YES;
-	      NSRunAlertPanel(@"Unable to Unmount",
+	      NSRunAlertPanel(NSLocalizedString(@"Unable to Unmount", nil),
 			      @"%@",
 			      @"OK",
 			      nil,
 			      nil,
 			      [errorMessage length] ? errorMessage
-			      : @"The mounted filesystem could not be unmounted.");
+			      : NSLocalizedString(@"The mounted filesystem could not be unmounted.", nil));
 	    }
 	  continue;
 	}
@@ -157,10 +157,10 @@
   NSUInteger i;
   int result;
 
-  result = NSRunAlertPanel(@"Empty Recycler",
-                           @"Are you sure you want to permanently remove the items in the Recycler?",
-                           @"Empty Recycler",
-                           @"Cancel",
+  result = NSRunAlertPanel(NSLocalizedString(@"Empty Recycler", nil),
+                           NSLocalizedString(@"Are you sure you want to permanently remove the items in the Recycler?", nil),
+                           NSLocalizedString(@"Empty Recycler", nil),
+                           NSLocalizedString(@"Cancel", nil),
                            nil);
   if (result != NSAlertDefaultReturn)
     {
@@ -177,9 +177,9 @@
   [self refreshDock];
   if ([self recyclerHasContents])
     {
-      NSRunAlertPanel(@"Empty Recycler",
-		      @"Some items in the Recycler couldn't be removed. "
-		      @"They may belong to another user.",
+      NSRunAlertPanel(NSLocalizedString(@"Empty Recycler", nil),
+		      NSLocalizedString(@"Some items in the Recycler couldn't be removed. "
+		      @"They may belong to another user.", nil),
 		      @"OK", nil, nil);
       return;
     }

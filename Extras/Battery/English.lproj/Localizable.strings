@@ -1,0 +1,50 @@
+/* Extras/Battery/DockBatteryExtra.m:378 */
+"Charged" = "Charged";
+
+/* Extras/Battery/DockBatteryExtra.m:383 */
+"Charging, %@ until full" = "Charging, %@ until full";
+
+/* Extras/Battery/DockBatteryExtra.m:385 */
+"Charging" = "Charging";
+
+/* Extras/Battery/DockBatteryExtra.m:389 */
+"On power adapter, not charging" = "On power adapter, not charging";
+
+/* Extras/Battery/DockBatteryExtra.m:392 */
+"%@ remaining" = "%@ remaining";
+
+/* Extras/Battery/DockBatteryExtra.m:394 */
+"Calculating time remaining" = "Calculating time remaining";
+
+/* Extras/Battery/DockBatteryExtra.m:399 */
+"Battery: %d%% (%@)%@" = "Battery: %d%% (%@)%@";
+
+/* Extras/Battery/DockBatteryExtra.m:400 */
+" [test data]" = " [test data]";
+
+/* Extras/Battery/DockBatteryExtra.m:421, Extras/Battery/DockBatteryExtra.m:430 */
+"Battery" = "Battery";
+
+/* Extras/Battery/DockBatteryExtra.m:426 */
+"Battery: %d%%" = "Battery: %d%%";
+
+/* Extras/Battery/DockBatteryExtra.m:429 */
+"Power Source: %@" = "Power Source: %@";
+
+/* Extras/Battery/DockBatteryExtra.m:430 */
+"Power Adapter" = "Power Adapter";
+
+/* Extras/Battery/DockBatteryExtra.m:432 */
+"Condition: %@" = "Condition: %@";
+
+/* Extras/Battery/DockBatteryExtra.m:434 */
+"Normal" = "Normal";
+
+/* Extras/Battery/DockBatteryExtra.m:437 */
+"Show Percentage" = "Show Percentage";
+
+/* Extras/Battery/DockBatteryExtra.m:443 */
+"Open Energy Settings…" = "Open Energy Settings…";
+
+/* Extras/Battery/DockBatteryExtra.m:444 */
+"Energy" = "Energy";

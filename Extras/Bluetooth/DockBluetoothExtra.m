@@ -37,6 +37,8 @@
  * every 10 seconds, in case bluetoothd comes back without a word.
  */
 
+#define DOCK_EXTRA_CLASS @"DockBluetoothExtra"
+#import "../Common/DockExtraLocalize.h"
 #import <AppKit/AppKit.h>
 #import <GNUstepBase/GNUstep.h>
 #import "DockExtra.h"
@@ -79,13 +81,13 @@ DockBluetoothStatusText(int status)
   switch (status)
     {
     case BTStatusRPCFailed:
-      return @"bluetoothd isn't answering.";
+      return DockExtraString(@"bluetoothd isn't answering.");
     case BTStatusPoweredOff:
-      return @"Bluetooth is off.";
+      return DockExtraString(@"Bluetooth is off.");
     case BTStatusNotConnected:
-      return @"The device isn't connected.";
+      return DockExtraString(@"The device isn't connected.");
     default:
-      return [NSString stringWithFormat:@"bluetoothd said %d.", status];
+      return [NSString stringWithFormat:DockExtraString(@"bluetoothd said %d."), status];
     }
 }
 
@@ -401,23 +403,23 @@ DockBluetoothGauge(int percent)
 
   if (!_powered)
     {
-      return @"Bluetooth: Off";
+      return DockExtraString(@"Bluetooth: Off");
     }
   if ([connected count] == 1)
     {
       NSDictionary *device = [connected objectAtIndex:0];
 
-      return [NSString stringWithFormat:@"Bluetooth: connected to %@%@",
+      return [NSString stringWithFormat:DockExtraString(@"Bluetooth: connected to %@%@"),
 		       [device objectForKey:@"name"],
 		       DockBluetoothBatteryLow(device)
-		       ? @" (battery low)" : @""];
+		       ? DockExtraString(@" (battery low)") : @""];
     }
   if ([connected count] > 1)
     {
-      return [NSString stringWithFormat:@"Bluetooth: %lu devices connected",
+      return [NSString stringWithFormat:DockExtraString(@"Bluetooth: %lu devices connected"),
 		       (unsigned long)[connected count]];
     }
-  return @"Bluetooth: On";
+  return DockExtraString(@"Bluetooth: On");
 }
 
 - (void) addInfo: (NSString *)title toMenu: (NSMenu *)menu
@@ -428,15 +430,15 @@ DockBluetoothGauge(int percent)
 
 - (NSMenu *) menuForEvent: (NSEvent *)event
 {
-  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Bluetooth"]);
+  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:DockExtraString(@"Bluetooth")]);
   NSMenuItem *item;
   NSUInteger i;
 
   [self reload];
   [menu setAutoenablesItems:NO];
-  [self addInfo:_powered ? @"Bluetooth: On" : @"Bluetooth: Off" toMenu:menu];
+  [self addInfo:_powered ? DockExtraString(@"Bluetooth: On") : DockExtraString(@"Bluetooth: Off") toMenu:menu];
   item = (NSMenuItem *)[menu addItemWithTitle:_powered
-			      ? @"Turn Bluetooth Off" : @"Turn Bluetooth On"
+			      ? DockExtraString(@"Turn Bluetooth Off") : DockExtraString(@"Turn Bluetooth On")
 				       action:@selector(togglePower:)
 				keyEquivalent:@""];
   [item setTarget:self];
@@ -444,7 +446,7 @@ DockBluetoothGauge(int percent)
   if (_powered)
     {
       [menu addItem:[NSMenuItem separatorItem]];
-      [self addInfo:[_devices count] ? @"Devices" : @"No paired devices"
+      [self addInfo:[_devices count] ? DockExtraString(@"Devices") : DockExtraString(@"No paired devices")
 	     toMenu:menu];
       for (i = 0; i < [_devices count]; i++)
 	{
@@ -456,17 +458,17 @@ DockBluetoothGauge(int percent)
 
 	  if (state == BTDeviceConnecting)
 	    {
-	      suffix = @"  (connecting…)";
+	      suffix = DockExtraString(@"  (connecting…)");
 	    }
 	  else if (state == BTDevicePairing)
 	    {
-	      suffix = @"  (pairing…)";
+	      suffix = DockExtraString(@"  (pairing…)");
 	    }
 	  else if (battery >= 0)
 	    {
 	      suffix = [NSString stringWithFormat:
 				   DockBluetoothBatteryLow(device)
-				 ? @" — %d%%, battery low" : @" — %d%%",
+				 ? DockExtraString(@" — %d%%, battery low") : @" — %d%%",
 				 battery];
 	    }
 	  title = [DockBluetoothMenuName([device objectForKey:@"name"], suffix)
@@ -482,13 +484,13 @@ DockBluetoothGauge(int percent)
 	      [item setImage:DockBluetoothGauge(battery)];
 	    }
 	  [item setToolTip:state == BTDeviceConnected
-		? @"Choose to disconnect" : @"Choose to connect"];
+		? DockExtraString(@"Choose to disconnect") : DockExtraString(@"Choose to connect")];
 	  [item setEnabled:state == BTDeviceConnected
 		|| state == BTDeviceDisconnected];
 	}
     }
-  DockExtraAddSettingsItem(menu, _host, @"Open Bluetooth Settings…",
-			   [NSArray arrayWithObject:@"Bluetooth"]);
+  DockExtraAddSettingsItem(menu, _host, DockExtraString(@"Open Bluetooth Settings…"),
+			   [NSArray arrayWithObject:DockExtraString(@"Bluetooth")]);
   return menu;
 }
 
@@ -498,8 +500,8 @@ DockBluetoothGauge(int percent)
 {
   if (status != BTStatusSuccess)
     {
-      NSRunAlertPanel(@"Bluetooth",
-		      [NSString stringWithFormat:@"Couldn't %@. %@", what,
+      NSRunAlertPanel(DockExtraString(@"Bluetooth"),
+		      [NSString stringWithFormat:DockExtraString(@"Couldn't %@. %@"), what,
 				DockBluetoothStatusText(status)],
 		      @"OK", nil, nil);
     }
@@ -508,7 +510,7 @@ DockBluetoothGauge(int percent)
 - (void) togglePower: (id)sender
 {
   [self report:BTClientSetPower(_client, _powered ? 0 : 1)
-	  what:_powered ? @"turn Bluetooth off" : @"turn Bluetooth on"];
+	  what:_powered ? DockExtraString(@"turn Bluetooth off") : DockExtraString(@"turn Bluetooth on")];
   [self reload];
 }
 
@@ -520,13 +522,13 @@ DockBluetoothGauge(int percent)
   if ([[device objectForKey:@"state"] intValue] == BTDeviceConnected)
     {
       [self report:BTClientDisconnect(_client, address)
-	      what:[NSString stringWithFormat:@"disconnect “%@”",
+	      what:[NSString stringWithFormat:DockExtraString(@"disconnect “%@”"),
 			     [device objectForKey:@"name"]]];
     }
   else
     {
       [self report:BTClientConnect(_client, address)
-	      what:[NSString stringWithFormat:@"connect to “%@”",
+	      what:[NSString stringWithFormat:DockExtraString(@"connect to “%@”"),
 			     [device objectForKey:@"name"]]];
     }
   [self reload];

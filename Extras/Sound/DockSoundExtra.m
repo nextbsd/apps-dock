@@ -37,6 +37,8 @@
  * went away) is never waited on: SNAudio gives up on it in 400 ms.
  */
 
+#define DOCK_EXTRA_CLASS @"DockSoundExtra"
+#import "../Common/DockExtraLocalize.h"
 #import <AppKit/AppKit.h>
 #import <GNUstepBase/GNUstep.h>
 #import "DockExtra.h"
@@ -407,23 +409,23 @@ DockSoundName(const SNAudioDevice *device)
 
   if (output == NULL)
     {
-      return @"No sound output";
+      return DockExtraString(@"No sound output");
     }
   if (!_hasVolume)
     {
-      return [NSString stringWithFormat:@"%@: not answering",
+      return [NSString stringWithFormat:DockExtraString(@"%@: not answering"),
 		       DockSoundName(output)];
     }
-  volume = _muted ? [NSString stringWithFormat:@"muted (%d%%)", _volume]
+  volume = _muted ? [NSString stringWithFormat:DockExtraString(@"muted (%d%%)"), _volume]
     : [NSString stringWithFormat:@"%d%%", _volume];
   /* Say which output when it isn't obvious: a headset, or one of
    * several. */
   if (output->kind == SNAudioBluetooth || _count > 1)
     {
-      return [NSString stringWithFormat:@"Volume: %@ (%@)", volume,
+      return [NSString stringWithFormat:DockExtraString(@"Volume: %@ (%@)"), volume,
 		       DockSoundName(output)];
     }
-  return [NSString stringWithFormat:@"Volume: %@", volume];
+  return [NSString stringWithFormat:DockExtraString(@"Volume: %@"), volume];
 }
 
 - (void) scrollWheel: (NSEvent *)event
@@ -552,7 +554,7 @@ DockSoundName(const SNAudioDevice *device)
     }
   if ([_outputPopup numberOfItems] == 0)
     {
-      [_outputPopup addItemWithTitle:@"No output"];
+      [_outputPopup addItemWithTitle:DockExtraString(@"No output")];
     }
   [_outputPopup setEnabled:choosable];
 }
@@ -592,7 +594,7 @@ SXRect(CGFloat top, CGFloat height)
 					     | NSUtilityWindowMask
 					backing:NSBackingStoreBuffered
 					  defer:NO];
-  [_panel setTitle:@"Sound"];
+  [_panel setTitle:DockExtraString(@"Sound")];
   [_panel setReleasedWhenClosed:NO];
   [_panel setHidesOnDeactivate:YES];
   [_panel setFloatingPanel:YES];
@@ -600,7 +602,7 @@ SXRect(CGFloat top, CGFloat height)
 
   label = AUTORELEASE([[NSTextField alloc]
 			initWithFrame:SXRect(top, SXRowHeight)]);
-  [label setStringValue:@"Output volume"];
+  [label setStringValue:DockExtraString(@"Output volume")];
   [label setEditable:NO];
   [label setSelectable:NO];
   [label setBezeled:NO];
@@ -619,7 +621,7 @@ SXRect(CGFloat top, CGFloat height)
 
   _muteButton = [[NSButton alloc] initWithFrame:SXRect(top, SXCheckHeight)];
   [_muteButton setButtonType:NSSwitchButton];
-  [_muteButton setTitle:@"Mute"];
+  [_muteButton setTitle:DockExtraString(@"Mute")];
   [_muteButton setTarget:self];
   [_muteButton setAction:@selector(muteChanged:)];
   [content addSubview:_muteButton];
@@ -629,9 +631,9 @@ SXRect(CGFloat top, CGFloat height)
 					    pullsDown:NO];
   [_outputPopup setTarget:self];
   [_outputPopup setAction:@selector(chooseOutput:)];
-  [_outputPopup setToolTip:@"The output device. Sound that's playing moves "
+  [_outputPopup setToolTip:DockExtraString(@"The output device. Sound that's playing moves "
 		@"to the one you choose; a Bluetooth headset becomes the "
-		@"output when it connects."];
+		@"output when it connects.")];
   [content addSubview:_outputPopup];
 }
 
@@ -668,12 +670,12 @@ SXRect(CGFloat top, CGFloat height)
       [self showPanel];
       return nil;
     }
-  menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Sound"]);
+  menu = AUTORELEASE([[NSMenu alloc] initWithTitle:DockExtraString(@"Sound")]);
   [menu setAutoenablesItems:NO];
   item = (NSMenuItem *)[menu addItemWithTitle:[self toolTip] action:NULL
 				 keyEquivalent:@""];
   [item setEnabled:NO];
-  item = (NSMenuItem *)[menu addItemWithTitle:@"Mute"
+  item = (NSMenuItem *)[menu addItemWithTitle:DockExtraString(@"Mute")
 				       action:@selector(toggleMute:)
 				keyEquivalent:@""];
   [item setTarget:self];
@@ -683,7 +685,7 @@ SXRect(CGFloat top, CGFloat height)
   for (i = 0; i < sizeof(steps) / sizeof(steps[0]); i++)
     {
       item = (NSMenuItem *)[menu addItemWithTitle:
-				   [NSString stringWithFormat:@"Volume %d%%",
+				   [NSString stringWithFormat:DockExtraString(@"Volume %d%%"),
 					     steps[i]]
 					   action:@selector(chooseVolume:)
 				    keyEquivalent:@""];
@@ -693,7 +695,7 @@ SXRect(CGFloat top, CGFloat height)
       [item setState:!_muted && abs(_volume - steps[i]) < 13
 	    ? NSOnState : NSOffState];
     }
-  outputs = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Output"]);
+  outputs = AUTORELEASE([[NSMenu alloc] initWithTitle:DockExtraString(@"Output")]);
   [outputs setAutoenablesItems:NO];
   for (d = 0; d < _count; d++)
     {
@@ -713,12 +715,12 @@ SXRect(CGFloat top, CGFloat height)
   if (shown)
     {
       [menu addItem:[NSMenuItem separatorItem]];
-      item = (NSMenuItem *)[menu addItemWithTitle:@"Output" action:NULL
+      item = (NSMenuItem *)[menu addItemWithTitle:DockExtraString(@"Output") action:NULL
 				    keyEquivalent:@""];
       [menu setSubmenu:outputs forItem:item];
     }
-  DockExtraAddSettingsItem(menu, _host, @"Open Sound Settings…",
-			   [NSArray arrayWithObject:@"Sound"]);
+  DockExtraAddSettingsItem(menu, _host, DockExtraString(@"Open Sound Settings…"),
+			   [NSArray arrayWithObject:DockExtraString(@"Sound")]);
   return menu;
 }
 

@@ -36,6 +36,8 @@
  * two in step.
  */
 
+#define DOCK_EXTRA_CLASS @"DockRecordingExtra"
+#import "../Common/DockExtraLocalize.h"
 #import <AppKit/AppKit.h>
 #import <GNUstepBase/GNUstep.h>
 #import "DockExtra.h"
@@ -200,8 +202,8 @@ drawStop(NSRect square, NSColor *color)
 
 - (NSString *) toolTip
 {
-  return [NSString stringWithFormat:@"Recording the screen, %@: "
-		   @"click to stop", [self elapsed]];
+  return [NSString stringWithFormat:DockExtraString(@"Recording the screen, %@: "
+		   @"click to stop"), [self elapsed]];
 }
 
 /* In the menu bar: the dot, the time in red, and the stop button, as on
@@ -271,14 +273,14 @@ drawStop(NSRect square, NSColor *color)
       [self stopRecording:nil];
       return nil;
     }
-  menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Recording"]);
+  menu = AUTORELEASE([[NSMenu alloc] initWithTitle:DockExtraString(@"Recording")]);
   item = (NSMenuItem *)[menu addItemWithTitle:[NSString stringWithFormat:
-						  @"Recording the screen, %@",
+						  DockExtraString(@"Recording the screen, %@"),
 						[self elapsed]]
 				       action:NULL
 				keyEquivalent:@""];
   [item setEnabled:NO];
-  item = (NSMenuItem *)[menu addItemWithTitle:@"Stop Recording"
+  item = (NSMenuItem *)[menu addItemWithTitle:DockExtraString(@"Stop Recording")
 				       action:@selector(stopRecording:)
 				keyEquivalent:@""];
   [item setTarget:self];

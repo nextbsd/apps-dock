@@ -131,7 +131,7 @@
     {
       if (errorMessage)
 	{
-	  *errorMessage = @"The dropped item is no longer a mounted filesystem.";
+	  *errorMessage = NSLocalizedString(@"The dropped item is no longer a mounted filesystem.", nil);
 	}
       return NO;
     }
@@ -141,7 +141,7 @@
       if (errorMessage)
 	{
 	  *errorMessage = [NSString stringWithFormat:
-	    @"The system mount at %@ cannot be unmounted from the Recycler.",
+	    NSLocalizedString(@"The system mount at %@ cannot be unmounted from the Recycler.", nil),
 	    mountPath];
 	}
       return NO;
@@ -151,7 +151,7 @@
     {
       if (errorMessage)
 	{
-	  *errorMessage = @"The GIO unmount service is not installed.";
+	  *errorMessage = NSLocalizedString(@"The GIO unmount service is not installed.", nil);
 	}
       return NO;
     }
@@ -197,7 +197,7 @@
   if (errorMessage)
     {
       *errorMessage = [taskError length] ? taskError
-	: [NSString stringWithFormat:@"GIO could not unmount %@.", mountPath];
+	: [NSString stringWithFormat:NSLocalizedString(@"GIO could not unmount %@.", nil), mountPath];
     }
   return NO;
 }

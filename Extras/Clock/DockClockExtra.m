@@ -40,6 +40,8 @@
  * The menu ends with "Open Date & Time Settings…" (DockExtra.h).
  */
 
+#define DOCK_EXTRA_CLASS @"DockClockExtra"
+#import "../Common/DockExtraLocalize.h"
 #import <AppKit/AppKit.h>
 #import <GNUstepBase/GNUstep.h>
 #import "DockExtra.h"
@@ -588,27 +590,27 @@ DockClockDrawHand(NSPoint center, CGFloat angle, CGFloat length,
       [self toggleCalendar];
       return nil;
     }
-  menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Clock"]);
+  menu = AUTORELEASE([[NSMenu alloc] initWithTitle:DockExtraString(@"Clock")]);
   [menu setAutoenablesItems:NO];
   item = (NSMenuItem *)[menu addItemWithTitle:[self toolTip] action:NULL keyEquivalent:@""];
   [item setEnabled:NO];
-  [self addItem:@"Show Calendar" action:@selector(showCalendar:) state:NO
+  [self addItem:DockExtraString(@"Show Calendar") action:@selector(showCalendar:) state:NO
 	 toMenu:menu];
   [menu addItem:[NSMenuItem separatorItem]];
-  [self addItem:@"Digital" action:@selector(chooseDigital:)
+  [self addItem:DockExtraString(@"Digital") action:@selector(chooseDigital:)
 	  state:![defaults boolForKey:AnalogKey] toMenu:menu];
-  [self addItem:@"Analog" action:@selector(chooseAnalog:)
+  [self addItem:DockExtraString(@"Analog") action:@selector(chooseAnalog:)
 	  state:[defaults boolForKey:AnalogKey] toMenu:menu];
   [menu addItem:[NSMenuItem separatorItem]];
-  [self addItem:@"24-Hour Clock" action:@selector(toggle24Hour:)
+  [self addItem:DockExtraString(@"24-Hour Clock") action:@selector(toggle24Hour:)
 	  state:[defaults boolForKey:TwentyFourHourKey] toMenu:menu];
-  [self addItem:@"Show Seconds" action:@selector(toggleSeconds:)
+  [self addItem:DockExtraString(@"Show Seconds") action:@selector(toggleSeconds:)
 	  state:[defaults boolForKey:ShowsSecondsKey] toMenu:menu];
-  [self addItem:@"Show Date" action:@selector(toggleDate:)
+  [self addItem:DockExtraString(@"Show Date") action:@selector(toggleDate:)
 	  state:[defaults boolForKey:ShowsDateKey] toMenu:menu];
   /* Date & Time.app, or DateTime.app as it was installed before. */
-  DockExtraAddSettingsItem(menu, _host, @"Open Date & Time Settings…",
-			   [NSArray arrayWithObjects:@"Date & Time",
+  DockExtraAddSettingsItem(menu, _host, DockExtraString(@"Open Date & Time Settings…"),
+			   [NSArray arrayWithObjects:DockExtraString(@"Date & Time"),
 				    @"DateTime", nil]);
   return menu;
 }

@@ -1,0 +1,11 @@
+/* Extras/Input/DockInputExtra.m:182, Extras/Input/DockInputExtra.m:190 */
+"Input" = "入力";
+
+/* Extras/Input/DockInputExtra.m:184 */
+"Input: %@" = "入力: %@";
+
+/* Extras/Input/DockInputExtra.m:216 */
+"Open Keyboard Settings…" = "キーボードの設定を開く...";
+
+/* Extras/Input/DockInputExtra.m:217 */
+"Keyboard" = "キーボード";

@@ -1,0 +1,353 @@
+/* AppController+Applications.m:124, AppController+Applications.m:132, DockStartMenu.m:371 */
+"Preferences" = "Preferences";
+
+/* AppController+Applications.m:164 */
+"Open Preferences Folder" = "Open Preferences Folder";
+
+/* AppController+Launching.m:83 */
+"Application Missing" = "Application Missing";
+
+/* AppController+Launching.m:84 */
+"The application could not be found at %@. It may have been moved or removed." = "The application could not be found at %@. It may have been moved or removed.";
+
+/* AppController+Recycler.m:100 */
+"Unable to Unmount" = "Unable to Unmount";
+
+/* AppController+Recycler.m:106 */
+"The mounted filesystem could not be unmounted." = "The mounted filesystem could not be unmounted.";
+
+/* AppController+Recycler.m:160, AppController+Recycler.m:162, AppController+Recycler.m:180, DockView+Menus.m:214, SettingsController+Panel.m:601 */
+"Empty Recycler" = "Empty Recycler";
+
+/* AppController+Recycler.m:161 */
+"Are you sure you want to permanently remove the items in the Recycler?" = "Are you sure you want to permanently remove the items in the Recycler?";
+
+/* AppController+Recycler.m:163, DockStartMenu.m:418 */
+"Cancel" = "Cancel";
+
+/* AppController+Recycler.m:181 */
+"Some items in the Recycler couldn't be removed. They may belong to another user." = "Some items in the Recycler couldn't be removed. They may belong to another user.";
+
+/* DockStartMenu.m:163 */
+"Search apps, files and settings" = "Search apps, files and settings";
+
+/* DockStartMenu.m:366 */
+"File Viewer" = "File Viewer";
+
+/* DockStartMenu.m:422 */
+"The login window didn’t answer, so nothing was done." = "The login window didn’t answer, so nothing was done.";
+
+/* DockStartMenu.m:429 */
+"Log out %@?" = "Log out %@?";
+
+/* DockStartMenu.m:430, DockStartMenu.m:437, DockStartMenu.m:444 */
+"Your apps will quit, and any unsaved changes will be lost." = "Your apps will quit, and any unsaved changes will be lost.";
+
+/* DockStartMenu.m:431 */
+"Log Out" = "Log Out";
+
+/* DockStartMenu.m:436 */
+"Restart now?" = "Restart now?";
+
+/* DockStartMenu.m:438 */
+"Restart" = "Restart";
+
+/* DockStartMenu.m:443 */
+"Shut down now?" = "Shut down now?";
+
+/* DockStartMenu.m:445 */
+"Shut Down" = "Shut Down";
+
+/* DockStartMenu.m:546 */
+"Back" = "Back";
+
+/* DockStartMenu.m:560, DockStartMenu.m:785 */
+"All apps" = "All apps";
+
+/* DockStartMenu.m:569 */
+"Power" = "Power";
+
+/* DockStartMenu.m:578 */
+"Log Out %@…" = "Log Out %@…";
+
+/* DockStartMenu.m:580 */
+"Restart…" = "Restart…";
+
+/* DockStartMenu.m:580 */
+"Shut Down…" = "Shut Down…";
+
+/* DockStartMenu.m:599 */
+"Unpin from Start" = "Unpin from Start";
+
+/* DockStartMenu.m:599 */
+"Pin to Start" = "Pin to Start";
+
+/* DockStartMenu.m:604, DockView+Menus.m:138 */
+"Pin to taskbar" = "Pin to taskbar";
+
+/* DockStartMenu.m:782 */
+"Best matches" = "Best matches";
+
+/* DockStartMenu.m:789 */
+"Pinned" = "Pinned";
+
+/* DockStartMenu.m:868 */
+"Setting" = "Setting";
+
+/* DockStartMenu.m:868, SettingsController+Panel.m:505 */
+"App" = "App";
+
+/* DockView+Menus.m:42 */
+"Window" = "Window";
+
+/* DockView+Menus.m:50, DockView+Menus.m:166, DockView+Menus.m:182 */
+"Restore" = "Restore";
+
+/* DockView+Menus.m:111 */
+"Application" = "Application";
+
+/* DockView+Menus.m:139 */
+"Keep in Dock" = "Keep in Dock";
+
+/* DockView+Menus.m:143 */
+"Unpin from taskbar" = "Unpin from taskbar";
+
+/* DockView+Menus.m:144 */
+"Remove from Dock" = "Remove from Dock";
+
+/* DockView+Menus.m:149, SettingsController+Panel.m:574 */
+"Open At Login" = "Open At Login";
+
+/* DockView+Menus.m:156 */
+"Show In File Viewer" = "Show In File Viewer";
+
+/* DockView+Menus.m:190 */
+"Restore All" = "Restore All";
+
+/* DockView+Menus.m:200 */
+"Quit" = "Quit";
+
+/* DockView+Menus.m:211, DockView+Tooltip.m:33 */
+"Recycler" = "Recycler";
+
+/* DockView+Tooltip.m:28 */
+"Workspace" = "Workspace";
+
+/* DockView+Tooltip.m:57 */
+"%@ (Missing)" = "%@ (Missing)";
+
+/* RecyclerController.m:134 */
+"The dropped item is no longer a mounted filesystem." = "The dropped item is no longer a mounted filesystem.";
+
+/* RecyclerController.m:144 */
+"The system mount at %@ cannot be unmounted from the Recycler." = "The system mount at %@ cannot be unmounted from the Recycler.";
+
+/* RecyclerController.m:154 */
+"The GIO unmount service is not installed." = "The GIO unmount service is not installed.";
+
+/* RecyclerController.m:200 */
+"GIO could not unmount %@." = "GIO could not unmount %@.";
+
+/* SettingsController+Panel.m:149 */
+"Dock Settings" = "Dock Settings";
+
+/* SettingsController+Panel.m:167 */
+"Dock" = "Dock";
+
+/* SettingsController+Panel.m:175 */
+"Appearance" = "Appearance";
+
+/* SettingsController+Panel.m:183 */
+"Behavior" = "Behavior";
+
+/* SettingsController+Panel.m:191 */
+"Applications" = "Applications";
+
+/* SettingsController+Panel.m:199 */
+"Placement" = "Placement";
+
+/* SettingsController+Panel.m:212 */
+"Left" = "Left";
+
+/* SettingsController+Panel.m:212 */
+"Right" = "Right";
+
+/* SettingsController+Panel.m:212, SettingsController+Updates.m:121 */
+"Top" = "Top";
+
+/* SettingsController+Panel.m:212 */
+"Bottom" = "Bottom";
+
+/* SettingsController+Panel.m:223 */
+"Left Top" = "Left Top";
+
+/* SettingsController+Panel.m:224 */
+"Left Center" = "Left Center";
+
+/* SettingsController+Panel.m:225 */
+"Right Top" = "Right Top";
+
+/* SettingsController+Panel.m:226 */
+"Right Center" = "Right Center";
+
+/* SettingsController+Panel.m:227 */
+"Top Center" = "Top Center";
+
+/* SettingsController+Panel.m:228 */
+"Bottom Center" = "Bottom Center";
+
+/* SettingsController+Panel.m:245 */
+"Alignment" = "Alignment";
+
+/* SettingsController+Panel.m:253 */
+"Centered" = "Centered";
+
+/* SettingsController+Panel.m:255 */
+"Start of Edge" = "Start of Edge";
+
+/* SettingsController+Panel.m:264 */
+"Icon Cells" = "Icon Cells";
+
+/* SettingsController+Panel.m:286 */
+"State Dots" = "State Dots";
+
+/* SettingsController+Panel.m:291 */
+"Dot when running" = "Dot when running";
+
+/* SettingsController+Panel.m:299 */
+"Dots when stopped" = "Dots when stopped";
+
+/* SettingsController+Panel.m:308 */
+"Size" = "Size";
+
+/* SettingsController+Panel.m:327 */
+"Allow gaps (NeXT style)" = "Allow gaps (NeXT style)";
+
+/* SettingsController+Panel.m:335 */
+"Color" = "Color";
+
+/* SettingsController+Panel.m:351 */
+"Transparency" = "Transparency";
+
+/* SettingsController+Panel.m:372 */
+"Use common_Tile" = "Use common_Tile";
+
+/* SettingsController+Panel.m:380 */
+"Show Border" = "Show Border";
+
+/* SettingsController+Panel.m:388 */
+"Magnify Icons" = "Magnify Icons";
+
+/* SettingsController+Panel.m:396 */
+"Hover Size" = "Hover Size";
+
+/* SettingsController+Panel.m:416 */
+"App Name Delay" = "App Name Delay";
+
+/* SettingsController+Panel.m:438, SettingsController+Panel.m:623 */
+"Bounce On Launch" = "Bounce On Launch";
+
+/* SettingsController+Panel.m:446, SettingsController+Panel.m:631 */
+"Bounce On Activate" = "Bounce On Activate";
+
+/* SettingsController+Panel.m:454, SettingsController+Panel.m:639 */
+"Bounce On Attention" = "Bounce On Attention";
+
+/* SettingsController+Panel.m:462 */
+"Sound On Remove" = "Sound On Remove";
+
+/* SettingsController+Panel.m:470 */
+"Single Click To Launch" = "Single Click To Launch";
+
+/* SettingsController+Panel.m:478 */
+"Hide Miniwindows" = "Hide Miniwindows";
+
+/* SettingsController+Panel.m:486 */
+"Keep placeholders for missing applications" = "Keep placeholders for missing applications";
+
+/* SettingsController+Panel.m:494 */
+"Use icon manager for all applications" = "Use icon manager for all applications";
+
+/* SettingsController+Panel.m:499 */
+"Global default; application overrides take priority. Restart applications after changing this setting." = "Global default; application overrides take priority. Restart applications after changing this setting.";
+
+/* SettingsController+Panel.m:518 */
+"Path" = "Path";
+
+/* SettingsController+Panel.m:533 */
+"Arguments" = "Arguments";
+
+/* SettingsController+Panel.m:547 */
+"Apply" = "Apply";
+
+/* SettingsController+Panel.m:556 */
+"Move Up" = "Move Up";
+
+/* SettingsController+Panel.m:565 */
+"Move Down" = "Move Down";
+
+/* SettingsController+Panel.m:585 */
+"Delete" = "Delete";
+
+/* SettingsController+Panel.m:594 */
+"Gap before app" = "Gap before app";
+
+/* SettingsController+Panel.m:597 */
+"Leave an empty slot before this pinned app. Enable Allow gaps in Dock settings." = "Leave an empty slot before this pinned app. Enable Allow gaps in Dock settings.";
+
+/* SettingsController+Panel.m:609 */
+"App Behavior" = "App Behavior";
+
+/* SettingsController+Panel.m:615 */
+"Use Dock Defaults" = "Use Dock Defaults";
+
+/* SettingsController+Panel.m:646 */
+"Icon manager" = "Icon manager";
+
+/* SettingsController+Panel.m:652 */
+"Use global setting" = "Use global setting";
+
+/* SettingsController+Panel.m:652 */
+"On" = "On";
+
+/* SettingsController+Panel.m:652 */
+"Off" = "Off";
+
+/* SettingsController+Panel.m:657 */
+"Restart the application to apply icon manager changes." = "Restart the application to apply icon manager changes.";
+
+/* SettingsController+Panel.m:665 */
+"Close" = "Close";
+
+/* SettingsController+Panel.m:701 */
+"Extras" = "Extras";
+
+/* SettingsController+Panel.m:706 */
+"Show in the Dock" = "Show in the Dock";
+
+/* SettingsController+Panel.m:731 */
+"Drag an extra in the Dock to move it. An extra with nothing to show (no WLAN, battery or sound) has no tile." = "Drag an extra in the Dock to move it. An extra with nothing to show (no WLAN, battery or sound) has no tile.";
+
+/* SettingsController+Updates.m:33 */
+"Transparency %ld%%" = "Transparency %ld%%";
+
+/* SettingsController+Updates.m:51 */
+"Hover Size +%ld%%" = "Hover Size +%ld%%";
+
+/* SettingsController+Updates.m:86 */
+"%@ (nothing to show here)" = "%@ (nothing to show here)";
+
+/* SettingsController+Updates.m:129 */
+"The Dock can't be at the top with the Mac menu bar." = "The Dock can't be at the top with the Mac menu bar.";
+
+/* SettingsController+Updates.m:165 */
+"In the NeXT menu style the Dock runs the length of its edge." = "In the NeXT menu style the Dock runs the length of its edge.";
+
+/* SettingsController+Updates.m:253 */
+"%@ (Not Docked)" = "%@ (Not Docked)";
+
+/* SettingsController+Updates.m:257 */
+"%@ (WindowMaker)" = "%@ (WindowMaker)";
+
+/* X11DockManager+Activation.m:95 */
+"Untitled Window" = "Untitled Window";

@@ -1,0 +1,50 @@
+/* Extras/Clock/DockClockCalendar.m:62 */
+"Calendar" = "Calendar";
+
+/* Extras/Clock/DockClockCalendar.m:250 */
+"Su" = "Su";
+
+/* Extras/Clock/DockClockCalendar.m:250 */
+"Mo" = "Mo";
+
+/* Extras/Clock/DockClockCalendar.m:250 */
+"Tu" = "Tu";
+
+/* Extras/Clock/DockClockCalendar.m:250 */
+"We" = "We";
+
+/* Extras/Clock/DockClockCalendar.m:251 */
+"Th" = "Th";
+
+/* Extras/Clock/DockClockCalendar.m:251 */
+"Fr" = "Fr";
+
+/* Extras/Clock/DockClockCalendar.m:251 */
+"Sa" = "Sa";
+
+/* Extras/Clock/DockClockExtra.m:593 */
+"Clock" = "Clock";
+
+/* Extras/Clock/DockClockExtra.m:597 */
+"Show Calendar" = "Show Calendar";
+
+/* Extras/Clock/DockClockExtra.m:600 */
+"Digital" = "Digital";
+
+/* Extras/Clock/DockClockExtra.m:602 */
+"Analog" = "Analog";
+
+/* Extras/Clock/DockClockExtra.m:605 */
+"24-Hour Clock" = "24-Hour Clock";
+
+/* Extras/Clock/DockClockExtra.m:607 */
+"Show Seconds" = "Show Seconds";
+
+/* Extras/Clock/DockClockExtra.m:609 */
+"Show Date" = "Show Date";
+
+/* Extras/Clock/DockClockExtra.m:612 */
+"Open Date & Time Settings…" = "Open Date & Time Settings…";
+
+/* Extras/Clock/DockClockExtra.m:613 */
+"Date & Time" = "Date & Time";

@@ -160,7 +160,7 @@ StartAskLoginWindow(const char *what)
   [_search setDrawsBackground:YES];
   [_search setFocusRingType:NSFocusRingTypeNone];
   [_search setFont:[NSFont systemFontOfSize:14]];
-  [[_search cell] setPlaceholderString:@"Search apps, files and settings"];
+  [[_search cell] setPlaceholderString:NSLocalizedString(@"Search apps, files and settings", nil)];
   [_search setDelegate:(id)self];
   [_search setTarget:self];
   [_search setAction:@selector(searchReturn:)];
@@ -363,12 +363,12 @@ StartAskLoginWindow(const char *what)
   NSUInteger i;
 
   [pinned addObject:[NSDictionary dictionaryWithObjectsAndKeys:
-      @"fileviewer", @"kind", @"File Viewer", @"title", nil]];
+      @"fileviewer", @"kind", NSLocalizedString(@"File Viewer", nil), @"title", nil]];
   /* Preferences, right after it and always there, as in the Dock
      (nextbsd/nextbsd#852): it lists the settings apps. */
   if ([fm fileExistsAtPath:@"/System/Applications/Preferences"])
     [pinned addObject:[NSDictionary dictionaryWithObjectsAndKeys:
-	@"preferences", @"kind", @"Preferences", @"title", nil]];
+	@"preferences", @"kind", NSLocalizedString(@"Preferences", nil), @"title", nil]];
   for (i = 0; i < [paths count] && [pinned count] < 3 * StartColumns; i++)
     {
       NSString *path = [paths objectAtIndex:i];
@@ -415,34 +415,34 @@ StartAskLoginWindow(const char *what)
        message: (NSString *)message button: (NSString *)button
 {
   [self close];
-  if (NSRunAlertPanel(title, @"%@", button, @"Cancel", nil, message)
+  if (NSRunAlertPanel(title, @"%@", button, NSLocalizedString(@"Cancel", nil), nil, message)
       != NSAlertDefaultReturn)
     return;
   if (!StartAskLoginWindow(what))
-    NSRunAlertPanel(title, @"The login window didn’t answer, so nothing was "
-		    @"done.", @"OK", nil, nil);
+    NSRunAlertPanel(title, NSLocalizedString(@"The login window didn’t answer, so nothing was "
+		    @"done.", nil), @"OK", nil, nil);
 }
 
 - (void) logOut: (id)sender
 {
   [self power:"logout"
-	title:[NSString stringWithFormat:@"Log out %@?", NSFullUserName()]
-      message:@"Your apps will quit, and any unsaved changes will be lost."
-       button:@"Log Out"];
+	title:[NSString stringWithFormat:NSLocalizedString(@"Log out %@?", nil), NSFullUserName()]
+      message:NSLocalizedString(@"Your apps will quit, and any unsaved changes will be lost.", nil)
+       button:NSLocalizedString(@"Log Out", nil)];
 }
 
 - (void) restart: (id)sender
 {
-  [self power:"restart" title:@"Restart now?"
-      message:@"Your apps will quit, and any unsaved changes will be lost."
-       button:@"Restart"];
+  [self power:"restart" title:NSLocalizedString(@"Restart now?", nil)
+      message:NSLocalizedString(@"Your apps will quit, and any unsaved changes will be lost.", nil)
+       button:NSLocalizedString(@"Restart", nil)];
 }
 
 - (void) shutDown: (id)sender
 {
-  [self power:"shutdown" title:@"Shut down now?"
-      message:@"Your apps will quit, and any unsaved changes will be lost."
-       button:@"Shut Down"];
+  [self power:"shutdown" title:NSLocalizedString(@"Shut down now?", nil)
+      message:NSLocalizedString(@"Your apps will quit, and any unsaved changes will be lost.", nil)
+       button:NSLocalizedString(@"Shut Down", nil)];
 }
 
 @end
@@ -543,7 +543,7 @@ StartAskLoginWindow(const char *what)
     {
       NSArray *apps = [_owner applications];
       [self addItem:[NSDictionary dictionaryWithObjectsAndKeys:
-	  @"allapps", @"kind", @"Back", @"title", nil]
+	  @"allapps", @"kind", NSLocalizedString(@"Back", nil), @"title", nil]
 	       rect:NSMakeRect(StartWidth - StartPad - 86, top, 86, 24)];
       y = top + 34 - _scroll;
       for (i = 0; i < [apps count]; i++, y += StartRowHeight)
@@ -557,7 +557,7 @@ StartAskLoginWindow(const char *what)
       NSArray *pinned = [_owner pinnedApplications];
       CGFloat cell = (StartWidth - 2 * 18) / StartColumns;
       [self addItem:[NSDictionary dictionaryWithObjectsAndKeys:
-	  @"allapps", @"kind", @"All apps", @"title", nil]
+	  @"allapps", @"kind", NSLocalizedString(@"All apps", nil), @"title", nil]
 	       rect:NSMakeRect(StartWidth - StartPad - 86, top, 86, 24)];
       for (i = 0; i < [pinned count]; i++)
 	[self addItem:[pinned objectAtIndex:i]
@@ -566,7 +566,7 @@ StartAskLoginWindow(const char *what)
 				 cell - 2, StartCellHeight - 4)];
     }
   [self addItem:[NSDictionary dictionaryWithObjectsAndKeys:
-      @"power", @"kind", @"Power", @"title", nil]
+      @"power", @"kind", NSLocalizedString(@"Power", nil), @"title", nil]
 	   rect:NSMakeRect(StartWidth - StartPad - 36,
 			   StartHeight - StartBarHeight + 13, 36, 36)];
   if (_powerOpen)
@@ -575,9 +575,9 @@ StartAskLoginWindow(const char *what)
       NSArray *kinds = [NSArray arrayWithObjects:@"logout", @"restart",
 				@"shutdown", nil];
       NSArray *titles = [NSArray arrayWithObjects:
-	  [NSString stringWithFormat:@"Log Out %@…",
+	  [NSString stringWithFormat:NSLocalizedString(@"Log Out %@…", nil),
 		    [NSFullUserName() length] ? NSFullUserName() : NSUserName()],
-	  @"Restart…", @"Shut Down…", nil];
+	  NSLocalizedString(@"Restart…", nil), NSLocalizedString(@"Shut Down…", nil), nil];
       CGFloat top = StartHeight - StartBarHeight + 8 - 3 * 32 - 8;
       for (i = 0; i < 3; i++)
 	[self addItem:[NSDictionary dictionaryWithObjectsAndKeys:
@@ -596,12 +596,12 @@ StartAskLoginWindow(const char *what)
 	r.origin.y = StartHeight - 8 - 62;
       [self addItem:[NSDictionary dictionaryWithObjectsAndKeys:
 	  pinned ? @"unpin" : @"pin", @"kind",
-	  pinned ? @"Unpin from Start" : @"Pin to Start", @"title",
+	  pinned ? NSLocalizedString(@"Unpin from Start", nil) : NSLocalizedString(@"Pin to Start", nil), @"title",
 	  [NSNumber numberWithInt:2], @"box", nil]
 	       rect:r];
       /* As on Windows 11: an app in Start can go on the taskbar too. */
       [self addItem:[NSDictionary dictionaryWithObjectsAndKeys:
-	  @"taskbar", @"kind", @"Pin to taskbar", @"title",
+	  @"taskbar", @"kind", NSLocalizedString(@"Pin to taskbar", nil), @"title",
 	  [NSNumber numberWithInt:0], @"box", nil]
 	       rect:NSOffsetRect(r, 0, 32)];
     }
@@ -779,14 +779,14 @@ StartAskLoginWindow(const char *what)
   }
 
   if ([query length] > 0)
-    [@"Best matches" drawAtPoint:NSMakePoint(StartPad + 2, 58)
+    [NSLocalizedString(@"Best matches", nil) drawAtPoint:NSMakePoint(StartPad + 2, 58)
 		  withAttributes:[self textAttributes:13 weight:YES color:text]];
   else if ([_owner showsAllApps])
-    [@"All apps" drawAtPoint:NSMakePoint(StartPad + 2, 80)
+    [NSLocalizedString(@"All apps", nil) drawAtPoint:NSMakePoint(StartPad + 2, 80)
 	      withAttributes:[self textAttributes:14 weight:YES color:text]];
   else
     {
-      [@"Pinned" drawAtPoint:NSMakePoint(StartPad + 2, 80)
+      [NSLocalizedString(@"Pinned", nil) drawAtPoint:NSMakePoint(StartPad + 2, 80)
 	      withAttributes:[self textAttributes:14 weight:YES color:text]];
     }
 
@@ -865,7 +865,7 @@ StartAskLoginWindow(const char *what)
       if ([query length] > 0 || [_owner showsAllApps])
 	{
 	  NSString *where = [kind isEqual:@"app"]
-	    ? ([StartSettingsNames() containsObject:title] ? @"Setting" : @"App")
+	    ? ([StartSettingsNames() containsObject:title] ? NSLocalizedString(@"Setting", nil) : NSLocalizedString(@"App", nil))
 	    : [item objectForKey:@"where"];
 	  [self drawIconFor:item in:NSMakeRect(NSMinX(r) + 8, NSMinY(r) + 6, 24, 24)];
 	  [title drawAtPoint:NSMakePoint(NSMinX(r) + 42, NSMinY(r) + 10)

@@ -1,0 +1,38 @@
+/* Extras/Sound/DockSoundExtra.m:412 */
+"No sound output" = "サウンド出力がありません";
+
+/* Extras/Sound/DockSoundExtra.m:416 */
+"%@: not answering" = "%@: 応答がありません";
+
+/* Extras/Sound/DockSoundExtra.m:419 */
+"muted (%d%%)" = "消音 (%d%%)";
+
+/* Extras/Sound/DockSoundExtra.m:425 */
+"Volume: %@ (%@)" = "音量: %1$@ (%2$@)";
+
+/* Extras/Sound/DockSoundExtra.m:428 */
+"Volume: %@" = "音量: %@";
+
+/* Extras/Sound/DockSoundExtra.m:557 */
+"No output" = "出力なし";
+
+/* Extras/Sound/DockSoundExtra.m:597, Extras/Sound/DockSoundExtra.m:673, Extras/Sound/DockSoundExtra.m:723 */
+"Sound" = "サウンド";
+
+/* Extras/Sound/DockSoundExtra.m:605 */
+"Output volume" = "出力音量";
+
+/* Extras/Sound/DockSoundExtra.m:624, Extras/Sound/DockSoundExtra.m:678 */
+"Mute" = "消音";
+
+/* Extras/Sound/DockSoundExtra.m:634 */
+"The output device. Sound that's playing moves to the one you choose; a Bluetooth headset becomes the output when it connects." = "出力装置です。再生中のサウンドは選んだ装置に切り替わります。Bluetooth ヘッドセットは接続すると出力になります。";
+
+/* Extras/Sound/DockSoundExtra.m:688 */
+"Volume %d%%" = "音量 %d%%";
+
+/* Extras/Sound/DockSoundExtra.m:698, Extras/Sound/DockSoundExtra.m:718 */
+"Output" = "出力";
+
+/* Extras/Sound/DockSoundExtra.m:722 */
+"Open Sound Settings…" = "サウンドの設定を開く...";

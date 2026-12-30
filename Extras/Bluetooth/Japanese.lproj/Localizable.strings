@@ -1,0 +1,74 @@
+/* Extras/Bluetooth/DockBluetoothExtra.m:84 */
+"bluetoothd isn't answering." = "bluetoothd が応答しません。";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:86 */
+"Bluetooth is off." = "Bluetooth はオフです。";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:88 */
+"The device isn't connected." = "デバイスが接続されていません。";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:90 */
+"bluetoothd said %d." = "bluetoothd がエラー %d を返しました。";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:406, Extras/Bluetooth/DockBluetoothExtra.m:439 */
+"Bluetooth: Off" = "Bluetooth: オフ";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:412 */
+"Bluetooth: connected to %@%@" = "Bluetooth: %1$@ に接続中%2$@";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:415 */
+" (battery low)" = " (バッテリー残量わずか)";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:419 */
+"Bluetooth: %lu devices connected" = "Bluetooth: %lu 台のデバイスに接続中";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:422, Extras/Bluetooth/DockBluetoothExtra.m:439 */
+"Bluetooth: On" = "Bluetooth: オン";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:433, Extras/Bluetooth/DockBluetoothExtra.m:493, Extras/Bluetooth/DockBluetoothExtra.m:503 */
+"Bluetooth" = "Bluetooth";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:441 */
+"Turn Bluetooth Off" = "Bluetooth をオフにする";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:441 */
+"Turn Bluetooth On" = "Bluetooth をオンにする";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:449 */
+"Devices" = "デバイス";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:449 */
+"No paired devices" = "ペアリングしたデバイスはありません";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:461 */
+"  (connecting…)" = "  (接続中...)";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:465 */
+"  (pairing…)" = "  (ペアリング中...)";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:471 */
+" — %d%%, battery low" = " — %d%%、バッテリー残量わずか";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:487 */
+"Choose to disconnect" = "選ぶと接続を解除します";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:487 */
+"Choose to connect" = "選ぶと接続します";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:492 */
+"Open Bluetooth Settings…" = "Bluetooth の設定を開く...";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:504 */
+"Couldn't %@. %@" = "%1$@できませんでした。%2$@";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:513 */
+"turn Bluetooth off" = "Bluetooth をオフに";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:513 */
+"turn Bluetooth on" = "Bluetooth をオンに";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:525 */
+"disconnect “%@”" = "「%@」との接続を解除";
+
+/* Extras/Bluetooth/DockBluetoothExtra.m:531 */
+"connect to “%@”" = "「%@」に接続";

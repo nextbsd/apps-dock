@@ -34,6 +34,8 @@
  * WiFiConnected (YES) in the dictionary set it.
  */
 
+#define DOCK_EXTRA_CLASS @"DockWiFiExtra"
+#import "../Common/DockExtraLocalize.h"
 #import <AppKit/AppKit.h>
 #import <GNUstepBase/GNUstep.h>
 #import "DockExtra.h"
@@ -569,20 +571,20 @@ SetPasswordShown (NSTextField *field, BOOL shown)
 
 - (NSString *) toolTip
 {
-  NSString *test = _testData ? @" [test data]" : @"";
+  NSString *test = _testData ? DockExtraString(@" [test data]") : @"";
 
   if ([self connected])
     {
-      return [NSString stringWithFormat:@"WLAN: %s (%d dBm, channel %d, %s)%@",
+      return [NSString stringWithFormat:DockExtraString(@"WLAN: %s (%d dBm, channel %d, %s)%@"),
 		       _state.ssid, _state.rssi, _state.channel,
 		       _state.security, test];
     }
   if (_haveState && _state.ssid[0])
     {
-      return [NSString stringWithFormat:@"WLAN: joining %s%@",
+      return [NSString stringWithFormat:DockExtraString(@"WLAN: joining %s%@"),
 		       _state.ssid, test];
     }
-  return [NSString stringWithFormat:@"WLAN: not connected%@", test];
+  return [NSString stringWithFormat:DockExtraString(@"WLAN: not connected%@"), test];
 }
 
 /* Menu and joining */
@@ -604,20 +606,20 @@ SetPasswordShown (NSTextField *field, BOOL shown)
   [menu setAutoenablesItems:NO];
   if ([self connected])
     {
-      [self addInfo:[NSString stringWithFormat:@"WLAN: %@", current]
+      [self addInfo:[NSString stringWithFormat:DockExtraString(@"WLAN: %@"), current]
 	     toMenu:menu];
     }
   else
     {
-      [self addInfo:current ? [NSString stringWithFormat:@"WLAN: joining %@",
+      [self addInfo:current ? [NSString stringWithFormat:DockExtraString(@"WLAN: joining %@"),
 					current]
-		    : @"WLAN: not connected"
+		    : DockExtraString(@"WLAN: not connected")
 	     toMenu:menu];
     }
   if (current)
     {
       item = (NSMenuItem *)[menu addItemWithTitle:
-				   [NSString stringWithFormat:@"Disconnect from %@",
+				   [NSString stringWithFormat:DockExtraString(@"Disconnect from %@"),
 					     current]
 					   action:@selector(disconnect:)
 				    keyEquivalent:@""];
@@ -626,8 +628,8 @@ SetPasswordShown (NSTextField *field, BOOL shown)
   [menu addItem:[NSMenuItem separatorItem]];
   if (![_networks count])
     {
-      [self addInfo:_scanTask ? @"Looking for networks…"
-		    : @"No networks found" toMenu:menu];
+      [self addInfo:_scanTask ? DockExtraString(@"Looking for networks…")
+		    : DockExtraString(@"No networks found") toMenu:menu];
     }
   for (i = 0; i < [_networks count]; i++)
     {
@@ -640,8 +642,8 @@ SetPasswordShown (NSTextField *field, BOOL shown)
 
       item = (NSMenuItem *)[menu addItemWithTitle:
 				   [NSString stringWithFormat:@"%@%@", ssid,
-					     enterprise ? @"  (802.1X: use wlan(8))"
-					     : (secured ? @"  (secured)" : @"")]
+					     enterprise ? DockExtraString(@"  (802.1X: use wlan(8))")
+					     : (secured ? DockExtraString(@"  (secured)") : @"")]
 					   action:@selector(join:)
 				    keyEquivalent:@""];
       [item setTarget:self];
@@ -651,13 +653,13 @@ SetPasswordShown (NSTextField *field, BOOL shown)
       [item setState:[ssid isEqual:current] ? NSOnState : NSOffState];
     }
   [menu addItem:[NSMenuItem separatorItem]];
-  item = (NSMenuItem *)[menu addItemWithTitle:@"Scan Again"
+  item = (NSMenuItem *)[menu addItemWithTitle:DockExtraString(@"Scan Again")
 				       action:@selector(scanAgain:)
 				keyEquivalent:@""];
   [item setTarget:self];
   [item setEnabled:!_scanTask && !_testData];
-  DockExtraAddSettingsItem(menu, _host, @"Open Network Settings…",
-			   [NSArray arrayWithObject:@"Network"]);
+  DockExtraAddSettingsItem(menu, _host, DockExtraString(@"Open Network Settings…"),
+			   [NSArray arrayWithObject:DockExtraString(@"Network")]);
   /* Next time, the list is fresh. */
   if (!_scanDate || -[_scanDate timeIntervalSinceNow] > DockWiFiRescanAge)
     {
@@ -680,7 +682,7 @@ SetPasswordShown (NSTextField *field, BOOL shown)
 					    encoding:NSUTF8StringEncoding]);
 
       NSRunAlertPanel(@"WLAN", @"%@", @"OK", nil, nil,
-		      [message length] ? message : @"wlan(8) failed.");
+		      [message length] ? message : DockExtraString(@"wlan(8) failed."));
     }
   [self readState];
 }
@@ -755,7 +757,7 @@ SetPasswordShown (NSTextField *field, BOOL shown)
       /* Secured and not saved: it needs its passphrase. */
       [self askPassphraseFor:ssid
 		     message:[NSString stringWithFormat:
-				@"The passphrase for “%@”:", ssid]];
+				DockExtraString(@"The passphrase for “%@”:"), ssid]];
       return;
     }
   if (status == DockWiFiJoinRefused
@@ -764,8 +766,8 @@ SetPasswordShown (NSTextField *field, BOOL shown)
       [self askPassphraseFor:ssid
 		     message:[NSString stringWithFormat:
 				_waitingTyped
-				? @"That passphrase for “%@” is incorrect. Try again:"
-				: @"The saved passphrase for “%@” is incorrect. Type it again:",
+				? DockExtraString(@"That passphrase for “%@” is incorrect. Try again:")
+				: DockExtraString(@"The saved passphrase for “%@” is incorrect. Type it again:"),
 				ssid]];
       return;
     }
@@ -781,10 +783,10 @@ SetPasswordShown (NSTextField *field, BOOL shown)
       message = [[[message substringToIndex:1] uppercaseString]
 		  stringByAppendingString:[message substringFromIndex:1]];
     }
-  NSRunAlertPanel(@"WLAN", @"Could not join “%@”. %@.", @"OK", nil, nil,
+  NSRunAlertPanel(@"WLAN", DockExtraString(@"Could not join “%@”. %@."), @"OK", nil, nil,
 		  ssid, [message length] ? message
 		  : (status == DockWiFiJoinNotFound
-		     ? @"The network is not in range" : @"wlan(8) failed"));
+		     ? DockExtraString(@"The network is not in range") : DockExtraString(@"wlan(8) failed")));
 }
 
 /* The passphrase panel's layout (nextbsd/nextbsd#871), in the sizes the
@@ -817,7 +819,7 @@ SetPasswordShown (NSTextField *field, BOOL shown)
 					      styleMask:NSTitledWindowMask
 						backing:NSBackingStoreBuffered
 						  defer:NO];
-  [_passwordPanel setTitle:@"Join WLAN Network"];
+  [_passwordPanel setTitle:DockExtraString(@"Join WLAN Network")];
   [_passwordPanel setReleasedWhenClosed:NO];
   [_passwordPanel setFloatingPanel:YES];
   content = [_passwordPanel contentView];
@@ -847,7 +849,7 @@ SetPasswordShown (NSTextField *field, BOOL shown)
     NSMakeRect(WFMargin, WFBottomMargin + WFButtonHeight + WFGroupGap,
 	       WFPanelWidth - 2 * WFMargin, WFSwitchHeight)];
   [_showPassword setButtonType:NSSwitchButton];
-  [_showPassword setTitle:@"Show password"];
+  [_showPassword setTitle:DockExtraString(@"Show password")];
   [_showPassword setState:NSOffState];
   [_showPassword setTarget:self];
   [_showPassword setAction:@selector(showPassword:)];
@@ -856,7 +858,7 @@ SetPasswordShown (NSTextField *field, BOOL shown)
   button = AUTORELEASE([[NSButton alloc] initWithFrame:
     NSMakeRect(WFPanelWidth - WFMargin - WFButtonWidth, WFBottomMargin,
 	       WFButtonWidth, WFButtonHeight)]);
-  [button setTitle:@"Join"];
+  [button setTitle:DockExtraString(@"Join")];
   [button setBezelStyle:NSRoundedBezelStyle];
   [button setKeyEquivalent:@"\r"];
   [button setTarget:self];
@@ -866,7 +868,7 @@ SetPasswordShown (NSTextField *field, BOOL shown)
   button = AUTORELEASE([[NSButton alloc] initWithFrame:
     NSMakeRect(WFPanelWidth - WFMargin - 2 * WFButtonWidth - WFButtonGap,
 	       WFBottomMargin, WFButtonWidth, WFButtonHeight)]);
-  [button setTitle:@"Cancel"];
+  [button setTitle:DockExtraString(@"Cancel")];
   [button setBezelStyle:NSRoundedBezelStyle];
   [button setKeyEquivalent:@"\e"];
   [button setTarget:self];

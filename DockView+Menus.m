@@ -39,7 +39,7 @@
 /* A minimized window in the Dock: its title, and Restore. */
 - (NSMenu *) menuForMinimizedWindowItem: (DockItem *)item
 {
-  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Window"]);
+  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Window", nil)]);
   NSMenuItem *menuItem;
 
   [menu setAutoenablesItems:NO];
@@ -47,7 +47,7 @@
   [menuItem setEnabled:NO];
   [menu addItem:menuItem];
   [menu addItem:[NSMenuItem separatorItem]];
-  menuItem = [self menuItemWithTitle:@"Restore" action:@selector(restoreItem:)
+  menuItem = [self menuItemWithTitle:NSLocalizedString(@"Restore", nil) action:@selector(restoreItem:)
 				item:item];
   [menuItem setRepresentedObject:
 	      [NSDictionary dictionaryWithObjectsAndKeys:
@@ -108,7 +108,7 @@
 - (NSMenu *) menuForDockItem: (DockItem *)item
 {
   NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:
-				 [[item title] length] ? [item title] : @"Application"]);
+				 [[item title] length] ? [item title] : NSLocalizedString(@"Application", nil)]);
   NSMenuItem *menuItem;
   BOOL hasPath = [[item path] length] > 0;
   BOOL openAtLogin = NO;
@@ -135,25 +135,25 @@
    * then stays with the running apps until it quits). The one that
    * already applies does nothing. */
   /* On a taskbar (the Windows style) they're Windows' words. */
-  menuItem = [self menuItemWithTitle:(_taskbar ? @"Pin to taskbar"
-				      : @"Keep in Dock")
+  menuItem = [self menuItemWithTitle:(_taskbar ? NSLocalizedString(@"Pin to taskbar", nil)
+				      : NSLocalizedString(@"Keep in Dock", nil))
 			      action:@selector(keepItemInDock:)
 				item:item];
   [menu addItem:menuItem];
-  menuItem = [self menuItemWithTitle:(_taskbar ? @"Unpin from taskbar"
-				      : @"Remove from Dock")
+  menuItem = [self menuItemWithTitle:(_taskbar ? NSLocalizedString(@"Unpin from taskbar", nil)
+				      : NSLocalizedString(@"Remove from Dock", nil))
 			      action:@selector(removeItemFromDock:)
 				item:item];
   [menu addItem:menuItem];
 
-  menuItem = [self menuItemWithTitle:@"Open At Login"
+  menuItem = [self menuItemWithTitle:NSLocalizedString(@"Open At Login", nil)
                               action:@selector(toggleOpenAtLogin:)
                                 item:item];
   [menuItem setState: (openAtLogin ? NSOnState : NSOffState)];
   [menuItem setEnabled:hasPath];
   [menu addItem:menuItem];
 
-  menuItem = [self menuItemWithTitle:@"Show In File Viewer"
+  menuItem = [self menuItemWithTitle:NSLocalizedString(@"Show In File Viewer", nil)
                               action:@selector(showItemInFileViewer:)
                                 item:item];
   [menuItem setEnabled:hasPath];
@@ -163,7 +163,7 @@
     NSArray *windows = nil;
     NSMutableArray *identifiers = [NSMutableArray array];
     NSUInteger i;
-    NSMenu *restoreMenu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Restore"]);
+    NSMenu *restoreMenu = AUTORELEASE([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Restore", nil)]);
 
     [restoreMenu setAutoenablesItems:NO];
     if ([_delegate respondsToSelector:@selector(dockView:minimizedWindowsForItem:)])
@@ -179,7 +179,7 @@
           item, @"item", [NSArray arrayWithObject:identifier], @"windows", nil]];
         [restoreMenu addItem:menuItem];
       }
-    menuItem = [self menuItemWithTitle:@"Restore" action:@selector(restoreItem:) item:item];
+    menuItem = [self menuItemWithTitle:NSLocalizedString(@"Restore", nil) action:@selector(restoreItem:) item:item];
     [menuItem setRepresentedObject:[NSDictionary dictionaryWithObjectsAndKeys:
       item, @"item", identifiers, @"windows", nil]];
     [menuItem setEnabled:([identifiers count] > 0 ||
@@ -187,7 +187,7 @@
        [_delegate dockView:self canRestoreItem:item]))];
     if ([identifiers count] > 1)
       {
-        NSMenuItem *restoreAll = [self menuItemWithTitle:@"Restore All"
+        NSMenuItem *restoreAll = [self menuItemWithTitle:NSLocalizedString(@"Restore All", nil)
                                             action:@selector(restoreItem:) item:item];
         [restoreAll setRepresentedObject:[menuItem representedObject]];
         [restoreMenu addItem:[NSMenuItem separatorItem]];
@@ -197,7 +197,7 @@
     [menu addItem:menuItem];
   }
 
-  menuItem = [self menuItemWithTitle:@"Quit"
+  menuItem = [self menuItemWithTitle:NSLocalizedString(@"Quit", nil)
                               action:@selector(quitItem:)
                                 item:item];
   [menu addItem:menuItem];
@@ -208,10 +208,10 @@
 
 - (NSMenu *) menuForRecycler
 {
-  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:@"Recycler"]);
+  NSMenu *menu = AUTORELEASE([[NSMenu alloc] initWithTitle:NSLocalizedString(@"Recycler", nil)]);
   NSMenuItem *menuItem;
 
-  menuItem = AUTORELEASE([[NSMenuItem alloc] initWithTitle:@"Empty Recycler"
+  menuItem = AUTORELEASE([[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Empty Recycler", nil)
                                                     action:@selector(emptyRecycler:)
                                              keyEquivalent:@""]);
   [menuItem setTarget:self];
